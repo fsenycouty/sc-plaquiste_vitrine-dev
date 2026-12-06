@@ -50,31 +50,36 @@
   de 3, y compris ceux sans commentaire, placés après les avis commentés ; le
   lien « Voir tous les avis sur Google Maps » donne accès aux autres.
 
-**Réalisations**
+**Photos et réalisations**
 
 - Créé la table `projects` (titre, prestation, photo Cloudinary, ordre) et la
   route `GET /api/projects` ; liste de départ dans `data/seed_projects.sql`
   (`npm run db:seed`), en attendant le dashboard.
-- Relié la galerie Réalisations à l'API : photos Cloudinary recadrées en 4:3,
-  au format et à la taille adaptés à l'écran ; message « Les photos de mes
-  chantiers arrivent bientôt » si la liste est vide ou l'API injoignable.
+- Relié la galerie Réalisations à l’API : photos Cloudinary recadrées en 4:3
+  pour remplir les cartes, au format et à la taille adaptés à l’écran ; message
+  « Les photos de mes chantiers arrivent bientôt » si la liste est vide ou
+  l’API injoignable.
+- Ajouté la photo de la section À propos. Choix : son identifiant Cloudinary
+  reste dans le code (pas d’API), la photo est dans le HTML dès le build et ne
+  dépend pas de l’API. À passer par l’API seulement si l’artisan doit la changer
+  depuis le dashboard.
+- Ajouté 6 photos avant/après temporaires (compte Cloudinary `y0c4asbi`) :
+  3 sur les cartes Cloisons, Faux plafonds et Jointoiement (identifiants dans le
+  code), 3 dans les Réalisations (base). Les montages en hauteur sont coupés par
+  le recadrage : préférer des montages côte à côte ou des photos simples.
+- Défini le fonctionnement prévu avec le dashboard : envoi des photos du
+  téléphone directement à Cloudinary (signé par l’API), Public ID enregistré en
+  base, suppression côté serveur.
 
-- Ajouté la photo de la section À propos, servie par Cloudinary. Choix : son
-  identifiant reste dans le code (pas d'API) ; la photo est dans le HTML dès le
-  build et ne dépend pas de l'API. À passer par l'API seulement si l'artisan
-  doit la changer depuis le dashboard.
+**Démo en ligne (Render)**
 
-- Ajouté 6 photos avant/après temporaires sur Cloudinary : 3 sur les cartes
-  Cloisons, Faux plafonds et Jointoiement (identifiants dans le code), 3 dans
-  les Réalisations (base). Les photos sont recadrées pour remplir les cartes :
-  les montages en hauteur n'y montrent qu'une partie (préférer des montages
-  côte à côte ou des photos simples).
-
-**Démo**
-
-- Préparé `render.yaml` pour une démo sur Render (site statique, API et
-  PostgreSQL gratuits) afin de montrer l'avancement à l'artisan ; procédure
-  dans le README.
+- Écrit `render.yaml` (site statique `noindex`, API et PostgreSQL gratuits) :
+  l’API crée les tables et recharge les réalisations à chaque démarrage.
+- Mis la démo en ligne pour la montrer à l’artisan ; chaque push sur `main` la
+  met à jour.
+- Avis d’abord absents sur Render : Google refusait les appels venant de Render
+  à cause de la restriction de la clé par adresse IP. Restriction d’application
+  retirée (« Aucune »), restriction à Places API (New) conservée.
 
 **Organisation du code**
 
@@ -84,6 +89,16 @@
 - Regroupé les types de l’API dans `api/src/@types/index.d.ts`.
 - Créé `shared/types` pour les types échangés entre l’API et le front (alias
   `@shared/*`), et vérifié le schéma Zod du contact contre ces types.
+- Centralisé les variables d’environnement de l’API dans `api/src/config.ts`,
+  validé par Zod au démarrage (valeurs d’exemple traitées comme absentes, Resend
+  obligatoire en production).
+- Créé `front/app/config.ts` : `apiUrl()` reprend l’adresse du site en
+  développement, ce qui corrige les avis absents sur l’ordinateur (Windows ne
+  joint pas sa propre IP réseau) tout en gardant le mobile fonctionnel.
+- Utilisé les erreurs de `lib/errors.ts` dans le service mail : un échec de
+  Resend renvoie une 503 avec un message utile au visiteur.
+- Remplacé `create-tables.ts` par `run-sql.ts`, commun à `db:create` et `db:seed`.
+- Corrigé une erreur HTML : étoiles des avis en `<span>` (plus de `<div>` dans un `<p>`).
 
 **Hébergement**
 
@@ -98,19 +113,28 @@
 ### Points d’attention
 
 - La clé Google Places est apparue en clair dans une session de travail : la
-  régénérer dans Google Cloud par précaution, et la restreindre à Places API
-  (New) et à l’adresse IP du serveur.
+  régénérer dans Google Cloud par précaution.
+- La clé n’est plus restreinte par adresse IP (pour la démo Render) : à la mise
+  en production, la restreindre à l’IP du serveur O2switch.
+- Démo Render : le formulaire n’envoie pas d’e-mail (les demandes restent dans
+  les journaux de Render), l’API met jusqu’à une minute à se réveiller, et la
+  base gratuite expire vers le 5 janvier 2027 (30 jours).
+- L’API Google Places ne renvoie que 5 avis : la fiche en compte 6. Tous les
+  avis seraient accessibles avec l’API Google Business Profile (accès à
+  demander à Google, compte de l’artisan).
 
 ### À poursuivre
 
-- Créer la base PostgreSQL dans le cPanel d’O2switch au moment de la mise en
-  production, puis y lancer `npm run db:create`.
+- Remplacer les photos temporaires par les vraies photos de chantier (Public ID
+  dans `data/seed_projects.sql` et dans les sections Services et À propos) et
+  ajouter les photos des cartes Ratissage, Mur crépi intérieur et Isolation.
 - Configurer Resend : clé API, domaine vérifié et `MAIL_FROM`.
-- Déposer les photos temporaires sur Cloudinary, reporter leurs « Public ID »
-  dans `data/seed_projects.sql` et renseigner le nom du compte Cloudinary dans
-  `front/.env.local` ; les remplacer par les vraies photos de chantier.
 - Rédiger les mentions légales et la politique de confidentialité (le
   formulaire collecte des données personnelles).
+- Créer la base PostgreSQL dans le cPanel d’O2switch au moment de la mise en
+  production, puis y lancer `npm run db:create`.
+- Dashboard : connexion, envoi signé vers Cloudinary, ajout, modification et
+  suppression des réalisations.
 
 ## 2026-10-20
 
