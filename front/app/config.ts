@@ -7,6 +7,9 @@
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000"
 
+/** Adresse publique du site (sans / final), pour les liens absolus : Google, aperçus de partage, sitemap. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "")
+
 /** Nom du compte Cloudinary qui héberge les photos des réalisations. */
 export const CLOUDINARY_CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? ""
 
@@ -23,6 +26,11 @@ export function apiUrl(path: string): string {
     url.hostname = window.location.hostname
   }
   return url.toString()
+}
+
+/** URL d'une photo Cloudinary au format des aperçus de partage (1200 × 630, JPEG). */
+export function cloudinaryShareImageUrl(publicId: string): string {
+  return `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/c_fill,w_1200,h_630,g_auto,f_jpg,q_auto/${publicId}`
 }
 
 /**

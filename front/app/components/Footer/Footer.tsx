@@ -1,4 +1,5 @@
 /** Pied de page partagé : identité du site, liens de navigation et mentions. */
+import Link from "next/link"
 import styles from "./Footer.module.css"
 import Image from "next/image"
 
@@ -9,28 +10,28 @@ export default function Footer() {
       <div className={styles.footerNavigation}>
         <div className={styles.footerNavigationContainer}>
           <div className={styles.footerBrand}>
-            <a href="" className={styles.logo} aria-label="SC Plaquiste — retour à l'accueil">
+            <Link href="/" className={styles.logo} aria-label="SC Plaquiste — retour à l'accueil">
               <span className={styles.logoBadge}>
                 <Image src="/logo.png" alt="Logo SC Plaquiste — Plaquiste, Jointeur, Isolation" width={48} height={48} />
               </span>
-            </a>
+            </Link>
             <strong>SC&nbsp;Plaquiste</strong>
           </div>
           <nav aria-label="Navigation du pied de page">
             <ul className={styles.footerLinks}>
-              <li><a href="#about">À propos</a></li>
+              <li><Link href="/#about">À propos</Link></li>
               <li>
-                <a href="#commitments" aria-label="Voir les engagements">
+                <Link href="/#commitments" aria-label="Voir les engagements">
                   <span className={styles.labelLong}>Engagements</span>
                   <span className={styles.labelShort}>Atouts</span>
-                </a>
+                </Link>
               </li>
-              <li><a href="#services">Services</a></li>
+              <li><Link href="/#services">Services</Link></li>
               <li>
-                <a href="#projects" aria-label="Voir les réalisations">
+                <Link href="/#projects" aria-label="Voir les réalisations">
                   <span className={styles.labelLong}>Réalisations</span>
                   <span className={styles.labelShort}>Projets</span>
-                </a>
+                </Link>
               </li>
             </ul>
           </nav>
@@ -40,9 +41,9 @@ export default function Footer() {
         <div className={styles.footerBottomContainer}>
           <span>© SC&nbsp;Plaquiste</span>
           <span className={styles.legalLinks}>
-            <a href="#">Mentions légales</a>
+            <Link href="/mentions-legales/">Mentions légales</Link>
             <span aria-hidden="true">·</span>
-            <a href="#">Politique de confidentialité</a>
+            <Link href="/politique-de-confidentialite/">Politique de confidentialité</Link>
           </span>
         </div>
       </div>

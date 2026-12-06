@@ -3,7 +3,7 @@ import { cloudinaryImageUrl } from "../../config"
 import styles from "./AboutSection.module.css"
 
 /** Photo de la section, hébergée sur Cloudinary (« Public ID » de la médiathèque). */
-const ABOUT_PHOTO_ID = "chris-accueil_wl5rnm"
+export const ABOUT_PHOTO_ID = "chris-accueil_wl5rnm"
 
 /** Largeurs proposées au navigateur, qui choisit selon l'écran et la densité de pixels. */
 const ABOUT_PHOTO_WIDTHS = [480, 640, 960, 1280]

@@ -30,8 +30,14 @@ prévoit un dashboard privé, conçu comme une **PWA installable sur mobile**.
 - Avis Google affichés depuis l'API, avec un appel à Google par jour au plus.
 - Prestations et réalisations chargées depuis l'API, photos hébergées sur Cloudinary
   (photos temporaires en attendant les vraies photos de chantier).
-- Mentions légales et politique de confidentialité à rédiger avant la mise en production.
-- Référencement local à finaliser.
+- Mentions légales et politique de confidentialité (`/mentions-legales/`,
+  `/politique-de-confidentialite/`), informations de l'entreprise centralisées dans
+  `front/app/lib/business.ts`. Médiateur de la consommation à renseigner.
+- Référencement local : titre et description, aperçus de partage (Open Graph),
+  données structurées `HomeAndConstructionBusiness`, `sitemap.xml` et `robots.txt`.
+  En production, renseigner `NEXT_PUBLIC_SITE_URL` avec l'adresse du site.
+- Aucun cookie (pas de mesure d'audience) : pas de bandeau de consentement. La
+  police est servie par le site (pas d'appel à Google Fonts).
 
 ### Phase 2 — Dashboard PWA
 

@@ -61,6 +61,9 @@ services:
       # Lue au build : relancer un déploiement du site après l'avoir modifiée.
       - key: NEXT_PUBLIC_API_URL
         sync: false
+      # Adresse publique du site (liens absolus pour Google, aperçus de partage, sitemap).
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://sc-plaquiste-site.onrender.com
       # Nom du compte Cloudinary (public : il apparaît dans l'adresse des images).
       - key: NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
         value: y0c4asbi

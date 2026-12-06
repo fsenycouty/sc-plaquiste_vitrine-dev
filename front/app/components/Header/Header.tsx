@@ -1,6 +1,7 @@
 "use client"
 
 /** En-tête partagé : coordonnées, identité du site et navigation principale. */
+import Link from "next/link"
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import styles from "./Header.module.css"
@@ -39,11 +40,11 @@ export default function Header() {
       </div>
       <header className={`${styles.siteHeader} ${isScrolled ? styles.siteHeaderScrolled : ""}`}>
         <div className={styles.siteHeaderNav}>
-          <a href="" className={styles.logo} aria-label="SC Plaquiste — retour à l'accueil" onClick={closeMenu}>
+          <Link href="/" className={styles.logo} aria-label="SC Plaquiste — retour à l'accueil" onClick={closeMenu}>
             <span className={styles.logoBadge}>
               <Image src="/logo.png" alt="Logo SC Plaquiste — Plaquiste, Jointeur, Isolation" width={60} height={60} />
             </span>
-          </a>
+          </Link>
 
           <button
             className={styles.menuToggle}
@@ -58,16 +59,16 @@ export default function Header() {
 
           <nav aria-label="Navigation principale">
             <ul id="primary-navigation" className={`${styles.navLinks} ${isMenuOpen ? styles.navLinksOpen : ""}`}>
-              <li><a href="#about" onClick={closeMenu}><span className={styles.navLabel}>À propos</span></a></li>
-              <li><a href="#commitments" onClick={closeMenu}><span className={styles.navLabel}>Engagements</span></a></li>
-              <li><a href="#services" onClick={closeMenu}><span className={styles.navLabel}>Services</span></a></li>
-              <li><a href="#projects" onClick={closeMenu}><span className={styles.navLabel}>Réalisations</span></a></li>
-              <li><a href="#google-reviews" onClick={closeMenu}><span className={styles.navLabel}>Avis</span></a></li>
-              <li><a href="#contact" onClick={closeMenu}><span className={styles.navLabel}>Contact</span></a></li>
+              <li><Link href="/#about" onClick={closeMenu}><span className={styles.navLabel}>À propos</span></Link></li>
+              <li><Link href="/#commitments" onClick={closeMenu}><span className={styles.navLabel}>Engagements</span></Link></li>
+              <li><Link href="/#services" onClick={closeMenu}><span className={styles.navLabel}>Services</span></Link></li>
+              <li><Link href="/#projects" onClick={closeMenu}><span className={styles.navLabel}>Réalisations</span></Link></li>
+              <li><Link href="/#google-reviews" onClick={closeMenu}><span className={styles.navLabel}>Avis</span></Link></li>
+              <li><Link href="/#contact" onClick={closeMenu}><span className={styles.navLabel}>Contact</span></Link></li>
             </ul>
           </nav>
 
-          <a href="#contact" className={styles.navCta}>Devis gratuit</a>
+          <Link href="/#contact" className={styles.navCta}>Devis gratuit</Link>
         </div>
       </header>
     </>

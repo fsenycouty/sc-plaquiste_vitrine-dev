@@ -91,6 +91,21 @@
 - Vérifié avec une fausse API : données présentes dans le HTML et conservées à
   l’affichage quand l’API est coupée.
 
+**Référencement local et pages légales**
+
+- Ajouté le titre, la description, l’adresse canonique et l’aperçu de partage
+  (Open Graph, image Cloudinary 1200 × 630), les données structurées
+  `HomeAndConstructionBusiness` (coordonnées, zone, horaires), `sitemap.xml` et
+  `robots.txt` ; adresse du site dans `NEXT_PUBLIC_SITE_URL`.
+- Créé les pages Mentions légales et Politique de confidentialité à partir de la
+  fiche de l’entreprise (EI, SIRET, TVA, RNE, adresse à Mourenx), réunie dans
+  `front/app/lib/business.ts` ; liens du pied de page reliés.
+- Cookies : le site n’en dépose aucun, donc pas de bandeau. Police Poppins
+  désormais servie par le site (`next/font`) au lieu de Google Fonts, pour ne
+  pas transmettre l’adresse IP des visiteurs à Google.
+- Liens du menu et du pied de page en `/#section` (avec `next/link`) pour
+  fonctionner depuis les pages légales.
+
 **Démo en ligne (Render)**
 
 - Écrit `render.yaml` (site statique `noindex`, API et PostgreSQL gratuits) :
@@ -159,8 +174,11 @@
   dans `data/seed_services.sql`, `data/seed_projects.sql` et `AboutSection.tsx`) et
   ajouter les photos des cartes Ratissage, Mur crépi intérieur et Isolation.
 - Configurer Resend : clé API, domaine vérifié et `MAIL_FROM`.
-- Rédiger les mentions légales et la politique de confidentialité (le
-  formulaire collecte des données personnelles).
+- Choisir un médiateur de la consommation (obligatoire pour les clients
+  particuliers) et le renseigner dans `business.ts` ; faire relire les pages
+  légales par l’artisan (adresse publiée, durées de conservation).
+- Mentionner l’assurance décennale (assureur, zone couverte) si l’artisan le
+  souhaite (obligatoire sur les devis et factures).
 - Créer la base PostgreSQL dans le cPanel d’O2switch au moment de la mise en
   production, puis y lancer `npm run db:create`.
 - Vérifier la section Services sur la démo Render (6 prestations dans le code
