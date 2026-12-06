@@ -7,7 +7,7 @@ import styles from "./ServiceSection.module.css"
 const PHOTO_WIDTHS = [320, 480, 640, 960]
 
 /**
- * Photo d'une prestation (montage avant/après), hébergée sur Cloudinary et affichée en entier.
+ * Photo d'une prestation, hébergée sur Cloudinary et recadrée pour remplir la carte.
  * `publicId` : « Public ID » de la photo dans la médiathèque Cloudinary.
  */
 function ServicePhoto({ publicId, alt }: { publicId: string; alt: string }) {
@@ -15,8 +15,8 @@ function ServicePhoto({ publicId, alt }: { publicId: string; alt: string }) {
     <div className={styles["service-card__photo"]}>
       {/* eslint-disable-next-line @next/next/no-img-element -- export statique : Cloudinary redimensionne */}
       <img
-        src={cloudinaryImageUrl(publicId, 640, "pad")}
-        srcSet={PHOTO_WIDTHS.map((width) => `${cloudinaryImageUrl(publicId, width, "pad")} ${width}w`).join(", ")}
+        src={cloudinaryImageUrl(publicId, 640)}
+        srcSet={PHOTO_WIDTHS.map((width) => `${cloudinaryImageUrl(publicId, width)} ${width}w`).join(", ")}
         sizes="(max-width: 330px) 100vw, 290px"
         alt={alt}
         width={640}
@@ -40,7 +40,7 @@ export default function ServiceSection() {
         </div>
         <Carousel label="Liste des prestations, défilement horizontal" previousLabel="Prestation précédente" nextLabel="Prestation suivante">
           <article className={styles["service-card"]}>
-            <ServicePhoto publicId="chris3_qgnwnx" alt="Avant/après : grand volume brut sous l'ossature du plafond, puis plafond posé et cloisons montées sur rails métalliques" />
+            <ServicePhoto publicId="chris3_qgnwnx" alt="Grand volume brut sous l'ossature métallique du plafond, avant la pose des plaques de plâtre" />
             <h3>Cloisons &amp; doublage</h3>
             <p>Montage des rails, <strong>doublage des cloisons</strong> existantes ou construction de nouveaux espaces.</p>
           </article>

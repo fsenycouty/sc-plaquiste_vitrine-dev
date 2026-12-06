@@ -26,22 +26,11 @@ export function apiUrl(path: string): string {
 }
 
 /**
- * Mise au format 4:3 d'une photo :
- * - `fill` recadre la photo en gardant le sujet au centre ;
- * - `pad` garde la photo entière (ex. montage avant/après) sur un fond de la couleur des cartes.
+ * URL d'une photo Cloudinary recadrée en 4:3 pour remplir sa carte, à la largeur demandée.
+ * Cloudinary centre le recadrage sur le sujet de la photo et choisit le format
+ * (WebP, AVIF…) et la compression selon le navigateur.
  */
-export type ImageFit = "fill" | "pad"
-
-const FIT_TRANSFORMATIONS: Record<ImageFit, string> = {
-  fill: "c_fill,ar_4:3,g_auto",
-  pad: "c_pad,ar_4:3,b_rgb:201e24",
-}
-
-/**
- * URL d'une photo Cloudinary au format 4:3, à la largeur demandée.
- * Cloudinary choisit le format (WebP, AVIF…) et la compression selon le navigateur.
- */
-export function cloudinaryImageUrl(publicId: string, width: number, fit: ImageFit = "fill"): string {
-  const transformation = `${FIT_TRANSFORMATIONS[fit]},f_auto,q_auto,w_${width}`
+export function cloudinaryImageUrl(publicId: string, width: number): string {
+  const transformation = `c_fill,ar_4:3,g_auto,f_auto,q_auto,w_${width}`
   return `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/${transformation}/${publicId}`
 }

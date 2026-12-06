@@ -57,11 +57,11 @@ export default function ProjectGallery() {
 
       {projects.map((project) => (
         <figure key={project.id} className={styles["project-card"]}>
-          {/* Photo entière (souvent un avant/après), servie par Cloudinary : pas besoin de next/image (export statique). */}
+          {/* Photo servie et recadrée par Cloudinary : pas besoin de next/image (export statique). */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={cloudinaryImageUrl(project.imagePublicId, 640, "pad")}
-            srcSet={IMAGE_WIDTHS.map((width) => `${cloudinaryImageUrl(project.imagePublicId, width, "pad")} ${width}w`).join(", ")}
+            src={cloudinaryImageUrl(project.imagePublicId, 640)}
+            srcSet={IMAGE_WIDTHS.map((width) => `${cloudinaryImageUrl(project.imagePublicId, width)} ${width}w`).join(", ")}
             sizes="(max-width: 360px) 100vw, 320px"
             alt={project.imageAlt}
             width={640}
