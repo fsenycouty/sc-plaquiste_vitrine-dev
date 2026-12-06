@@ -1,4 +1,4 @@
-/* Styles de ProjectSection : cartes et galerie responsive. */
+/* Styles de ProjectSection : cartes de réalisations (photos Cloudinary). */
 .projects {
   background: var(--color-charcoal);
   padding-block: 3.5rem;
@@ -20,7 +20,26 @@
   );
   border: 1px solid var(--color-border-dark);
 }
-.project-card span {
+.project-card {
+  margin: 0;
+}
+.project-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Message affiché à la place des photos (aucune réalisation ou API injoignable). */
+.project-card--message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5em;
+  color: var(--color-white);
+  text-align: center;
+}
+.project-card figcaption,
+.project-card__caption {
   position: absolute;
   left: 0.9em;
   bottom: 0.9em;
@@ -71,7 +90,7 @@
     border-color var(--hover-duration) var(--hover-ease);
 }
 
-.project-card span {
+.project-card figcaption {
   transition:
     background-color var(--hover-duration) var(--hover-ease),
     transform var(--hover-duration) var(--hover-ease);
@@ -88,7 +107,7 @@
     box-shadow: var(--shadow-hover);
   }
 
-  .project-card:hover span {
+  .project-card:hover figcaption {
     background-color: var(--color-red);
     transform: translateY(-3px);
   }

@@ -46,6 +46,28 @@
   carrousel ; flèches du carrousel des avis fonctionnelles.
 - Vérifié l’affichage avec la vraie fiche (5,0 / 5, 6 avis) et le SQL sur un
   PostgreSQL local.
+- Affiché tous les avis renvoyés par Google (5 au plus, limite de l’API) au lieu
+  de 3, y compris ceux sans commentaire, placés après les avis commentés ; le
+  lien « Voir tous les avis sur Google Maps » donne accès aux autres.
+
+**Réalisations**
+
+- Créé la table `projects` (titre, prestation, photo Cloudinary, ordre) et la
+  route `GET /api/projects` ; liste de départ dans `data/seed_projects.sql`
+  (`npm run db:seed`), en attendant le dashboard.
+- Relié la galerie Réalisations à l'API : photos Cloudinary recadrées en 4:3,
+  au format et à la taille adaptés à l'écran ; message « Les photos de mes
+  chantiers arrivent bientôt » si la liste est vide ou l'API injoignable.
+
+- Ajouté la photo de la section À propos, servie par Cloudinary. Choix : son
+  identifiant reste dans le code (pas d'API) ; la photo est dans le HTML dès le
+  build et ne dépend pas de l'API. À passer par l'API seulement si l'artisan
+  doit la changer depuis le dashboard.
+
+- Ajouté 6 photos avant/après temporaires sur Cloudinary : 3 sur les cartes
+  Cloisons, Faux plafonds et Jointoiement (identifiants dans le code), 3 dans
+  les Réalisations (base). Les montages sont affichés en entier sur fond sombre
+  (`c_pad`) au lieu d'être recadrés.
 
 **Organisation du code**
 
@@ -77,7 +99,9 @@
 - Créer la base PostgreSQL dans le cPanel d’O2switch au moment de la mise en
   production, puis y lancer `npm run db:create`.
 - Configurer Resend : clé API, domaine vérifié et `MAIL_FROM`.
-- Ajouter les photos de chantier dans la section Réalisations.
+- Déposer les photos temporaires sur Cloudinary, reporter leurs « Public ID »
+  dans `data/seed_projects.sql` et renseigner le nom du compte Cloudinary dans
+  `front/.env.local` ; les remplacer par les vraies photos de chantier.
 - Rédiger les mentions légales et la politique de confidentialité (le
   formulaire collecte des données personnelles).
 

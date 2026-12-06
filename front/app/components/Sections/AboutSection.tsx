@@ -1,12 +1,31 @@
 /** Composant de section : présente l'artisan et son activité. */
+import { cloudinaryImageUrl } from "../../config"
 import styles from "./AboutSection.module.css"
+
+/** Photo de la section, hébergée sur Cloudinary (« Public ID » de la médiathèque). */
+const ABOUT_PHOTO_ID = "chris-accueil_wl5rnm"
+
+/** Largeurs proposées au navigateur, qui choisit selon l'écran et la densité de pixels. */
+const ABOUT_PHOTO_WIDTHS = [480, 640, 960, 1280]
 
 /** Affiche la présentation de l'artisan et ses repères. */
 export default function AboutSection() {
   return (
     <section className={styles["about"]} id="about" aria-labelledby="about-title">
       <div className={styles["container"]}>
-        <div className={styles["about__visual"]} role="img" aria-label="Emplacement réservé à une photo de l'artisan ou de chantier"></div>
+        {/* Photo servie et redimensionnée par Cloudinary : pas besoin de next/image (export statique). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className={styles["about__visual"]}
+          src={cloudinaryImageUrl(ABOUT_PHOTO_ID, 960)}
+          srcSet={ABOUT_PHOTO_WIDTHS.map((width) => `${cloudinaryImageUrl(ABOUT_PHOTO_ID, width)} ${width}w`).join(", ")}
+          sizes="(min-width: 860px) 540px, 100vw"
+          alt="Grand volume intérieur aux murs et plafonds en plaques de plâtre terminés, sur un chantier SC Plaquiste"
+          width={960}
+          height={720}
+          loading="lazy"
+          decoding="async"
+        />
         <div>
           <h2 id="about-title">À propos de SC&nbsp;Plaquiste</h2>
           <span className={styles["section-divider"]} aria-hidden="true"></span>

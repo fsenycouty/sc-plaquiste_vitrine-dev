@@ -14,30 +14,16 @@
   padding: 0 1.25rem;
 }
 .about__visual {
+  display: block;
+  width: 100%;
+  height: auto;
   aspect-ratio: 4/3;
+  object-fit: cover;
   border-radius: var(--radius-card);
-  position: relative;
   box-shadow: var(--shadow-card);
-  overflow: hidden;
-  background: repeating-linear-gradient(
-    135deg,
-    var(--color-card-dark) 0 18px,
-    var(--color-black) 18px 36px
-  );
   border: 1px solid var(--color-border-dark);
-}
-.about__visual::after {
-  content: "Photo de l'artisan / chantier à intégrer";
-  position: absolute;
-  inset: auto 1.1em 1.1em auto;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--color-black);
-  font-size: 0.76rem;
-  font-weight: 600;
-  padding: 0.5em 0.8em;
-  border-radius: 8px;
-  max-width: 220px;
-  text-align: right;
+  /* Fond affiché le temps que la photo se charge. */
+  background: var(--color-card-dark);
 }
 .about h2 {
   color: var(--color-red-text);
@@ -94,7 +80,8 @@
   .about .container {
     grid-template-columns: 1fr 1fr;
   }
-  .about .container > div:first-child {
+  /* Photo à droite du texte sur grand écran. */
+  .about__visual {
     order: 2;
   }
 }

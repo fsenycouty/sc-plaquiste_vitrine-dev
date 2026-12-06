@@ -61,10 +61,23 @@ export type Review = {
   reviewUrl: string | null;
 };
 
-/** Note globale, nombre d'avis et 3 avis les plus récents. */
+/** Note globale, nombre d'avis et avis renvoyés par Google (5 au plus) : commentés d'abord, puis du plus récent au plus ancien. */
 export type ReviewsSummary = {
   rating: number | null;
   totalReviews: number;
   googleMapsUrl: string | null;
   reviews: Review[];
+};
+
+// ---------- Réalisations : GET /api/projects ----------
+
+/** Réalisation affichée dans la galerie ; la photo est hébergée sur Cloudinary. */
+export type Project = {
+  id: number;
+  title: string;
+  service: string;
+  /** Identifiant de la photo dans Cloudinary (« Public ID »). */
+  imagePublicId: string;
+  /** Description de la photo pour les lecteurs d'écran. */
+  imageAlt: string;
 };

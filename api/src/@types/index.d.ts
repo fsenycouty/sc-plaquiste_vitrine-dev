@@ -11,6 +11,7 @@ export type {
   ContactInput,
   ContactRequest,
   ContactResponse,
+  Project,
   Review,
   ReviewsSummary,
   Service,

@@ -23,11 +23,13 @@ prévoit un dashboard privé, conçu comme une **PWA installable sur mobile**.
 
 ## Fonctionnalités
 
-### Site vitrine — structure initialisée
+### Site vitrine — en cours
 
-- Front Next.js initialisé avec une page d'accueil minimale ; l'intégration de la maquette reste à faire.
-- Maquette approuvée disponible dans `_docs/conception/ui/`.
-- Formulaire de contact et affichage des avis Google à intégrer puis à relier à leurs services.
+- Maquette approuvée (`_docs/conception/ui/`) intégrée : sections, menu, animations.
+- Formulaire de contact relié à l'API (validation Zod, envoi par Resend).
+- Avis Google affichés depuis l'API, avec un appel à Google par jour au plus.
+- Galerie des réalisations chargée depuis l'API, photos hébergées sur Cloudinary
+  (photos temporaires en attendant les vraies photos de chantier).
 - Mentions légales et politique de confidentialité à rédiger avant la mise en production.
 - Référencement local à finaliser.
 
@@ -149,6 +151,12 @@ les tables une fois avec `npm run db:create` (script rejouable). La table
 `google_reviews_cache` garde les avis Google 24 h, ce qui limite les appels à
 Google à un par jour, même après un redémarrage de l'API. Sans base configurée,
 l'API fonctionne avec un cache en mémoire uniquement.
+
+Réalisations (galerie du site) : déposer les photos dans la médiathèque Cloudinary,
+copier le « Public ID » de chaque photo dans `api/data/seed_projects.sql`, puis
+lancer `npm run db:seed` (remplace toute la liste). Côté front, renseigner
+`NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` dans `front/.env.local`. Le dashboard
+remplacera cette étape manuelle.
 
 En production, `npm run build` compile l'API dans `dist/` et `npm start` démarre
 `dist/server.js`.
