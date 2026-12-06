@@ -49,6 +49,9 @@
 
 **Organisation du code**
 
+- Factorisé les trois galeries (Services, Réalisations, Avis) dans un composant
+  `Carousel` partagé : flèches actives partout, désactivées au début et à la fin,
+  masquées quand toutes les cartes sont visibles ; styles en double supprimés.
 - Regroupé les types de l’API dans `api/src/@types/index.d.ts`.
 - Créé `shared/types` pour les types échangés entre l’API et le front (alias
   `@shared/*`), et vérifié le schéma Zod du contact contre ces types.
@@ -74,8 +77,6 @@
 - Créer la base PostgreSQL dans le cPanel d’O2switch au moment de la mise en
   production, puis y lancer `npm run db:create`.
 - Configurer Resend : clé API, domaine vérifié et `MAIL_FROM`.
-- Brancher les flèches des carrousels Services et Réalisations, et masquer les
-  flèches quand toutes les cartes sont visibles.
 - Ajouter les photos de chantier dans la section Réalisations.
 - Rédiger les mentions légales et la politique de confidentialité (le
   formulaire collecte des données personnelles).

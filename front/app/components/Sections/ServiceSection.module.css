@@ -37,55 +37,6 @@
   font-size: 0.95rem;
   margin-bottom: 0;
 }
-.carousel {
-  position: relative;
-  margin-top: 2.6em;
-}
-.carousel__track {
-  display: flex;
-  gap: 1.4em;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  /* Marge haute pour que les cartes soulevées au survol ne soient pas coupées. */
-  padding: 0.6em 0.2em 1em;
-  margin: 0 -0.2em;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-red) transparent;
-}
-.carousel__arrow {
-  position: absolute;
-  top: 40%;
-  translate: 0 -50%;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--color-border-dark);
-  border-radius: 50%;
-  background: var(--color-charcoal-light);
-  color: var(--color-white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 2;
-}
-.carousel__arrow svg {
-  width: 18px;
-  height: 18px;
-}
-.carousel__arrow:hover {
-  background: var(--color-red);
-}
-.carousel__arrow:focus-visible {
-  outline: 3px solid var(--color-white);
-  outline-offset: 2px;
-}
-.carousel__arrow--previous {
-  left: -6px;
-}
-.carousel__arrow--next {
-  right: -6px;
-}
 .container {
   max-width: 1160px;
   margin: 0 auto;
@@ -117,34 +68,6 @@
   .services {
     padding-block: 6rem;
   }
-
-  .carousel {
-    padding-inline: 3em;
-  }
-}
-@media (max-width: 859px) {
-  .carousel__arrow {
-    display: none;
-  }
-}
-
-/* Flèches du carrousel : grossissent et passent au rouge au survol. */
-.carousel__arrow {
-  transition:
-    transform var(--hover-duration) var(--hover-ease),
-    background-color 0.2s ease,
-    border-color 0.2s ease;
-}
-
-@media (hover: hover) {
-  .carousel__arrow:hover {
-    transform: scale(1.12);
-    border-color: var(--color-red);
-  }
-}
-
-.carousel__arrow:active {
-  transform: scale(0.95);
 }
 
 /* Cartes de services : soulèvement, bordure rouge pleine et photo éclaircie. */

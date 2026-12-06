@@ -3,6 +3,7 @@
 /** Formulaire de demande de devis : envoie la demande à l'API et affiche le résultat. */
 import { useState, type FormEvent } from "react"
 import type { ApiError, Service } from "@shared/types"
+import { apiUrl } from "../../config"
 import styles from "./ContactSection.module.css"
 
 type Status =
@@ -41,7 +42,7 @@ export default function ContactForm() {
     setStatus({ state: "sending" })
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/contact`, {
+      const response = await fetch(apiUrl("/api/contact"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(new FormData(form))),
