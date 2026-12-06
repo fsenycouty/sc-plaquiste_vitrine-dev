@@ -44,7 +44,8 @@ native séparée n'est pas dans le périmètre actuel.
 
 - **Front** : Next.js, React et TypeScript, avec export statique.
 - **API** : Node.js, Express et TypeScript.
-- **Base de données** : PostgreSQL hébergé sur Neon.
+- **Base de données** : PostgreSQL, hébergé chez O2switch en production et en
+  local (Docker) pour le développement.
 - **Photos** : Cloudinary ; l'ajout initial des photos à la galerie est manuel.
 - **E-mails** : Resend pour envoyer les demandes du formulaire à
   `scplaquiste64@gmail.com`.
@@ -61,8 +62,9 @@ native séparée n'est pas dans le périmètre actuel.
   par Apache, en HTTPS avec le certificat gratuit AutoSSL (obligatoire pour la PWA).
 - **API Express** : application Node.js lancée par « Setup Node.js App »
   (Phusion Passenger) dans le cPanel, sur un sous-domaine (`api.sondomaine.fr`).
-- **Base de données** : Neon pour l'instant ; PostgreSQL d'O2switch reste
-  possible en changeant seulement `DATABASE_URL`.
+- **Base de données** : PostgreSQL d'O2switch, créé depuis le cPanel (« Bases de
+  données PostgreSQL ») et utilisé par l'API sur le même serveur. Neon a été
+  écarté : un service externe de moins, et la base est au plus près de l'API.
 
 **Pourquoi le mutualisé suffit** : un site vitrine à faible trafic et un dashboard
 utilisé par une seule personne (l'artisan). L'hébergeur gère le système, la
@@ -104,7 +106,8 @@ restent dans des fichiers ignorés par Git.
 ## Prérequis
 
 - Node.js en version LTS et npm.
-- Projet Neon avec une base PostgreSQL.
+- PostgreSQL : une base locale pour le développement (par exemple dans Docker)
+  et une base PostgreSQL créée dans le cPanel d'O2switch pour la production.
 - Compte Cloudinary pour les photos.
 - Compte Resend et domaine vérifié pour l'envoi des e-mails.
 - Projet Google Cloud avec Places API (New).
@@ -141,7 +144,7 @@ npm run dev
 
 Renseigner au minimum `CORS_ORIGIN` dans `api/.env` avant de lancer l'API.
 
-Base de données (Neon) : renseigner `DATABASE_URL` dans `api/.env`, puis créer
+Base de données (PostgreSQL) : renseigner `DATABASE_URL` dans `api/.env`, puis créer
 les tables une fois avec `npm run db:create` (script rejouable). La table
 `google_reviews_cache` garde les avis Google 24 h, ce qui limite les appels à
 Google à un par jour, même après un redémarrage de l'API. Sans base configurée,

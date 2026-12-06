@@ -57,6 +57,11 @@
 
 - Choisi l’offre mutualisée d’O2switch pour le site, l’API et le futur
   dashboard (décision et contraintes notées dans le README).
+- Choisi PostgreSQL chez O2switch pour la base de production, à la place de
+  Neon ; base PostgreSQL locale (Docker) pour le développement.
+- Branché l’API sur la base de développement Docker (`_docker-bdd`, base
+  `sc_plaquiste`), créé la table `google_reviews_cache` et vérifié que les avis
+  Google y sont enregistrés.
 
 ### Points d’attention
 
@@ -66,8 +71,8 @@
 
 ### À poursuivre
 
-- Renseigner `DATABASE_URL` (Neon) dans `api/.env`, puis lancer
-  `npm run db:create`.
+- Créer la base PostgreSQL dans le cPanel d’O2switch au moment de la mise en
+  production, puis y lancer `npm run db:create`.
 - Configurer Resend : clé API, domaine vérifié et `MAIL_FROM`.
 - Brancher les flèches des carrousels Services et Réalisations, et masquer les
   flèches quand toutes les cartes sont visibles.

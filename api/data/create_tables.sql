@@ -1,4 +1,4 @@
--- Création des tables de l'API SC Plaquiste (PostgreSQL / Neon).
+-- Création des tables de l'API SC Plaquiste (PostgreSQL).
 -- Script rejouable : `npm run db:create`.
 
 BEGIN;
