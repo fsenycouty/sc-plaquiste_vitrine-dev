@@ -2,6 +2,7 @@
 
 /** Formulaire de demande de devis : envoie la demande à l'API et affiche le résultat. */
 import { useState, type FormEvent } from "react"
+import type { ApiError, Service } from "@shared/types"
 import styles from "./ContactSection.module.css"
 
 type Status =
@@ -10,7 +11,7 @@ type Status =
   | { state: "success" }
   | { state: "error"; message: string }
 
-const SERVICES = [
+const SERVICES: Service[] = [
   "Cloisons & doublage",
   "Faux plafonds",
   "Jointoiement",
@@ -41,7 +42,7 @@ export default function ContactForm() {
       })
 
       if (!response.ok) {
-        const body = await response.json().catch(() => null)
+        const body: ApiError | null = await response.json().catch(() => null)
         setStatus({ state: "error", message: body?.error ?? NETWORK_ERROR })
         return
       }

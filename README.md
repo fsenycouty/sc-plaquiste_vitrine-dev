@@ -82,7 +82,10 @@ restent dans des fichiers ignorés par Git.
 
 ## Démarrage
 
-Le front-end Next.js est dans `front/` et l'API Express dans `api/`.
+Le front-end Next.js est dans `front/` et l'API Express dans `api/`. Les types
+échangés entre les deux (corps des requêtes et des réponses de l'API) sont dans
+`shared/types/index.d.ts`, importés avec l'alias `@shared/*` déclaré dans les deux
+`tsconfig.json`. Ce dossier ne contient que des types : rien n'est livré en production.
 
 ```bash
 cd front
@@ -107,6 +110,12 @@ npm run dev
 ```
 
 Renseigner au minimum `CORS_ORIGIN` dans `api/.env` avant de lancer l'API.
+
+Base de données (Neon) : renseigner `DATABASE_URL` dans `api/.env`, puis créer
+les tables une fois avec `npm run db:create` (script rejouable). La table
+`google_reviews_cache` garde les avis Google 24 h, ce qui limite les appels à
+Google à un par jour, même après un redémarrage de l'API. Sans base configurée,
+l'API fonctionne avec un cache en mémoire uniquement.
 
 En production, `npm run build` compile l'API dans `dist/` et `npm start` démarre
 `dist/server.js`.

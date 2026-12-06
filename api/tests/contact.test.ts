@@ -9,6 +9,8 @@ import type { AddressInfo } from 'node:net';
 
 process.env.NODE_ENV = 'test';
 process.env.CORS_ORIGIN = 'http://localhost:3000';
+// Jamais de vraie base pendant les tests (dotenv ne remplace pas une variable déjà définie).
+process.env.DATABASE_URL = '';
 process.env.RESEND_API_KEY = '';
 
 const { app } = await import('../src/app.js');

@@ -5,7 +5,7 @@
  * au lieu d'être envoyé. En production, une clé valide est obligatoire.
  */
 import { Resend } from 'resend';
-import type { ContactRequest } from '../schemas/contact.schema.js';
+import type { ContactRequest } from '../@types/index.js';
 
 /** Valeur d'exemple de `.env.example`, considérée comme une absence de clé. */
 const PLACEHOLDER_KEY = 're_xxxxxxxxxxxx';

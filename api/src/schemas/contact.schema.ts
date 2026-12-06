@@ -2,8 +2,9 @@
  * Schéma Zod des demandes envoyées par le formulaire de contact du site.
  */
 import { z } from 'zod';
+import type { ContactInput, Service } from '../@types/index.js';
 
-/** Prestations proposées dans le sélecteur du formulaire. */
+/** Prestations proposées dans le sélecteur du formulaire (vérifiées contre le type partagé `Service`). */
 export const SERVICES = [
   'Cloisons & doublage',
   'Faux plafonds',
@@ -12,7 +13,7 @@ export const SERVICES = [
   'Mur crépi intérieur',
   'Isolation',
   'Autre / je ne sais pas encore',
-] as const;
+] as const satisfies readonly Service[];
 
 /** Champ texte obligatoire, avec un message dédié quand il est absent. */
 function requiredText(label: string) {
@@ -36,9 +37,6 @@ export const contactSchema = z.object({
     .max(3000, { error: 'Le message ne doit pas dépasser 3000 caractères.' }),
   // Champ piège invisible pour les humains : un robot qui le remplit est ignoré.
   website: z.string().optional(),
-});
+  // Le schéma doit produire exactement le type partagé avec le front.
+}) satisfies z.ZodType<ContactInput>;
 
-export type ContactInput = z.infer<typeof contactSchema>;
-
-/** Données de la demande transmises au service d'e-mail (sans le champ piège). */
-export type ContactRequest = Omit<ContactInput, 'website'>;

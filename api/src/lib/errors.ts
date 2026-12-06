@@ -44,3 +44,9 @@ export class ContentTypeError extends HttpClientError {
     super(message, { status: 415 });
   }
 }
+/** Service dépendant indisponible ou non configuré (ex. API Google). */
+export class ServiceUnavailableError extends HttpClientError {
+  constructor(message: string) {
+    super(message, { status: 503 });
+  }
+}

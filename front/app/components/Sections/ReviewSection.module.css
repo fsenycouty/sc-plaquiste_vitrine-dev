@@ -55,6 +55,65 @@
 .google-review-author {
   color: var(--color-white);
   font-weight: 600;
+  text-decoration: none;
+}
+a.google-review-author:hover {
+  text-decoration: underline;
+}
+/* Étoiles non obtenues, en gris. */
+.google-review-stars--empty {
+  color: rgb(255 255 255 / 22%);
+}
+/* Note globale affichée sous le titre. */
+.google-reviews__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em 0.8em;
+  margin: 0;
+  color: var(--color-text);
+}
+.google-reviews__summary strong {
+  font-size: 1.25rem;
+}
+/* Texte d'avis limité à 7 lignes pour garder des cartes de hauteur proche. */
+.google-review-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
+}
+.google-review-card {
+  display: flex;
+  flex-direction: column;
+}
+.google-review-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+.google-review-avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.google-review-date {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+.google-reviews__more {
+  margin: 1.2rem 0 0;
+  text-align: center;
+}
+.google-reviews__more a {
+  color: var(--color-white);
+  font-weight: 600;
 }
 .google-review-placeholder {
   display: grid;

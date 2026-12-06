@@ -2,7 +2,7 @@
  * Contrôleur du formulaire de contact. Le corps a déjà été validé par le middleware Zod.
  */
 import type { Request, Response } from 'express';
-import type { ContactInput } from '../schemas/contact.schema.js';
+import type { ContactInput } from '../@types/index.js';
 import { sendContactEmail } from '../services/mail.service.js';
 
 /** Transmet une demande de contact ou de devis par e-mail à l'artisan. */
