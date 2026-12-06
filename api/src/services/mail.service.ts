@@ -6,9 +6,7 @@
  */
 import { Resend } from 'resend';
 import type { ContactRequest } from '../@types/index.js';
-
-/** Valeur d'exemple de `.env.example`, considérée comme une absence de clé. */
-const PLACEHOLDER_KEY = 're_xxxxxxxxxxxx';
+import { config } from '../config.js';
 
 /** Échappe le texte saisi par le visiteur avant de l'insérer dans le HTML de l'e-mail. */
 function escapeHtml(value: string): string {
@@ -56,16 +54,14 @@ export function buildContactEmail(request: ContactRequest) {
 
 /** Envoie la demande à l'artisan ; « Répondre » dans sa messagerie écrit directement au visiteur. */
 export async function sendContactEmail(request: ContactRequest): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.MAIL_FROM;
-  const to = process.env.MAIL_TO;
+  const { resendApiKey: apiKey, from, to } = config.mail;
   const { subject, text, html } = buildContactEmail(request);
 
-  if (!apiKey || apiKey === PLACEHOLDER_KEY) {
-    if (process.env.NODE_ENV === 'production') {
+  if (!apiKey) {
+    if (config.isProduction) {
       throw new Error('RESEND_API_KEY doit être définie en production.');
     }
-    if (process.env.NODE_ENV !== 'test') {
+    if (!config.isTest) {
       console.info(`[mail non envoyé — aucune clé Resend]\nÀ : ${to}\nSujet : ${subject}\n\n${text}\n`);
     }
     return;

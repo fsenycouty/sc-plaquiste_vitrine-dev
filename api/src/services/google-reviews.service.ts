@@ -10,6 +10,7 @@ import type { GooglePlace, ReviewsSummary } from '../@types/index.js';
 import { reviewsDatamapper } from '../dataMappers/reviews.datamapper.js';
 import { ServiceUnavailableError } from '../lib/errors.js';
 import { GOOGLE_PLACE_FIELD_MASK, googlePlaceSchema } from '../schemas/google-place.schema.js';
+import { config } from '../config.js';
 
 /** Durée de validité des avis enregistrés : 24 heures, soit un appel à Google par jour au plus. */
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -109,8 +110,7 @@ export async function getReviews(): Promise<ReviewsSummary> {
     return cache.data;
   }
 
-  const apiKey = process.env.GOOGLE_API_KEY;
-  const placeId = process.env.PLACE_ID;
+  const { apiKey, placeId } = config.google;
   if (!apiKey || !placeId) {
     if (cache) {
       return cache.data;

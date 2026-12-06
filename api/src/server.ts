@@ -3,8 +3,9 @@
  * La configuration des middlewares et des routes reste dans app.ts.
  */
 import { app } from './app.js';
+import { config } from './config.js';
 
-const port = Number(process.env.PORT) || 4000;
+const { port } = config;
 
 app.listen(port, () => {
   console.log(`API démarrée sur http://localhost:${port}`);

@@ -15,6 +15,7 @@ process.env.DATABASE_URL = '';
 const { app } = await import('../src/app.js');
 const { clearReviewsCache } = await import('../src/services/google-reviews.service.js');
 const { reviewsDatamapper } = await import('../src/dataMappers/reviews.datamapper.js');
+const { config } = await import('../src/config.js');
 
 const googlePlace = {
   rating: 4.8,
@@ -69,8 +70,8 @@ beforeEach(() => {
   mock.restoreAll();
   clearReviewsCache();
   googleCalls = 0;
-  process.env.GOOGLE_API_KEY = 'test-key';
-  process.env.PLACE_ID = 'test-place';
+  config.google.apiKey = 'test-key';
+  config.google.placeId = 'test-place';
   googleResponse = () => Response.json(googlePlace);
 });
 
@@ -135,7 +136,7 @@ describe('GET /api/reviews', () => {
   });
 
   it('répond 503 quand la clé ou l’identifiant de la fiche manquent', async () => {
-    delete process.env.GOOGLE_API_KEY;
+    config.google.apiKey = undefined;
     const response = await fetch(`${baseUrl}/api/reviews`);
     assert.equal(response.status, 503);
     assert.equal(googleCalls, 0);
