@@ -9,7 +9,12 @@ import pg from 'pg';
 import { config } from '../config.js';
 
 export const pool = config.databaseUrl
-  ? new pg.Pool({ connectionString: config.databaseUrl, max: 3 })
+  ? new pg.Pool({
+      connectionString: config.databaseUrl,
+      max: 3,
+      // Base arrêtée ou injoignable : erreur au bout de 5 s au lieu d'une attente sans fin.
+      connectionTimeoutMillis: 5000,
+    })
   : null;
 
 // Une connexion inactive coupée par le serveur PostgreSQL ne doit pas arrêter l'API.
