@@ -113,6 +113,9 @@
   chaque démarrage.
 - Mis la démo en ligne pour la montrer à l’artisan ; chaque push sur `main` la
   met à jour.
+- Vérifié la section Services sur la démo : prestations d’abord absentes du
+  HTML (site construit avant la mise à jour de l’API), présentes après un
+  nouveau déploiement du site.
 - Avis d’abord absents sur Render : Google refusait les appels venant de Render
   à cause de la restriction de la clé par adresse IP. Restriction d’application
   retirée (« Aucune »), restriction à Places API (New) conservée.
@@ -164,6 +167,11 @@
   dans le HTML (le navigateur les charge quand même) : relancer un « Manual
   Deploy » du site.
 - Google ne voit les modifications de contenu qu’après un nouveau build du site.
+- Les mentions légales publient l’adresse du siège (19 rue de la Barthe,
+  Mourenx), obligatoire pour un entrepreneur individuel : passer par une
+  domiciliation si l’artisan ne veut pas publier son adresse personnelle.
+- Les pages légales nomment O2switch comme hébergeur (production) ; la démo,
+  elle, est hébergée par Render.
 - L’API Google Places ne renvoie que 5 avis : la fiche en compte 6. Tous les
   avis seraient accessibles avec l’API Google Business Profile (accès à
   demander à Google, compte de l’artisan).
@@ -179,10 +187,13 @@
   légales par l’artisan (adresse publiée, durées de conservation).
 - Mentionner l’assurance décennale (assureur, zone couverte) si l’artisan le
   souhaite (obligatoire sur les devis et factures).
-- Créer la base PostgreSQL dans le cPanel d’O2switch au moment de la mise en
-  production, puis y lancer `npm run db:create`.
-- Vérifier la section Services sur la démo Render (6 prestations dans le code
-  source de la page).
+- Demander à l’artisan ses informations pour la mise en ligne : nom de domaine
+  souhaité, vraies photos, médiateur, relecture des pages légales.
+- Mise en production chez O2switch : nom de domaine, base PostgreSQL créée dans
+  le cPanel (`npm run db:create` puis `npm run db:seed`), API via « Setup
+  Node.js App », envoi de `front/out/`, HTTPS, `NEXT_PUBLIC_SITE_URL` et
+  `CORS_ORIGIN` sur le domaine, clé Google régénérée et restreinte à l’IP du
+  serveur.
 - Dashboard : connexion, envoi signé vers Cloudinary, ajout, modification et
   suppression des prestations et des réalisations, puis nouveau build du site
   lancé automatiquement (hook de déploiement) pour le référencement.
