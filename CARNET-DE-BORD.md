@@ -67,29 +67,35 @@
   3 sur les cartes Cloisons, Faux plafonds et Jointoiement (identifiants dans le
   code), 3 dans les Réalisations (base). Les montages en hauteur sont coupés par
   le recadrage : préférer des montages côte à côte ou des photos simples.
-- Passé la section « La gamme de services » par l'API : table `services`
-  (titre, texte avec **gras**, photo facultative, ordre), route
-  `GET /api/services`, liste de départ dans `data/seed_services.sql`. Les cartes
-  sans photo gardent le cadre d'attente ; message avec le téléphone si l'API est
-  injoignable. La photo d'À propos reste dans le code.
-- Regroupé le chargement des galeries (Services, Réalisations, Avis) dans le
-  hook `useApiData`.
-- Référencement : les sections Services, Réalisations et Avis lisent l'API
-  pendant le build (composants serveur, `fetchAtBuild`) et écrivent les données
-  dans le HTML ; les galeries les rafraîchissent ensuite dans le navigateur.
-  Build réussi même sans API (repli sur le chargement dans le navigateur).
-  Option retenue plutôt qu'un serveur Next (lent au réveil sur le mutualisé).
-- Limité à 5 s l'attente de connexion à PostgreSQL : base arrêtée, l'API
-  répond par une erreur au lieu de rester bloquée.
 - Aligné la couleur du titre des Réalisations sur celle des autres sections.
 - Défini le fonctionnement prévu avec le dashboard : envoi des photos du
   téléphone directement à Cloudinary (signé par l’API), Public ID enregistré en
   base, suppression côté serveur.
 
+**Prestations via l’API et référencement**
+
+- Passé la section « La gamme de services » par l’API : table `services`
+  (titre, texte avec `**gras**`, photo facultative, ordre), route
+  `GET /api/services`, liste de départ dans `data/seed_services.sql`. Les cartes
+  sans photo gardent le cadre d’attente ; message avec le téléphone si l’API est
+  injoignable. Seule la photo d’À propos reste dans le code.
+- Clarifié le rendu avec Next : en export statique, les composants serveur ne
+  s’exécutent qu’au build (pas de serveur en production).
+- Choisi l’option « données écrites au build » plutôt qu’un serveur Next (lent
+  au réveil et gourmand en mémoire sur le mutualisé) : les sections Services,
+  Réalisations et Avis lisent l’API pendant le build (`fetchAtBuild`) et
+  écrivent les données dans le HTML ; les galeries (`useApiData`) les affichent
+  tout de suite puis les rafraîchissent depuis l’API.
+- Build réussi même sans API (repli sur le chargement dans le navigateur) ;
+  délai de génération des pages relevé à 180 s (réveil de l’API Render).
+- Vérifié avec une fausse API : données présentes dans le HTML et conservées à
+  l’affichage quand l’API est coupée.
+
 **Démo en ligne (Render)**
 
 - Écrit `render.yaml` (site statique `noindex`, API et PostgreSQL gratuits) :
-  l’API crée les tables et recharge les réalisations à chaque démarrage.
+  l’API crée les tables et recharge les prestations et les réalisations à
+  chaque démarrage.
 - Mis la démo en ligne pour la montrer à l’artisan ; chaque push sur `main` la
   met à jour.
 - Avis d’abord absents sur Render : Google refusait les appels venant de Render
@@ -112,7 +118,11 @@
   joint pas sa propre IP réseau) tout en gardant le mobile fonctionnel.
 - Utilisé les erreurs de `lib/errors.ts` dans le service mail : un échec de
   Resend renvoie une 503 avec un message utile au visiteur.
-- Remplacé `create-tables.ts` par `run-sql.ts`, commun à `db:create` et `db:seed`.
+- Remplacé `create-tables.ts` par `run-sql.ts` (un ou plusieurs fichiers),
+  commun à `db:create` et `db:seed`.
+- Limité à 5 s l’attente de connexion à PostgreSQL : base arrêtée, l’API
+  répond par une erreur au lieu de rester bloquée (constaté quand la base
+  Docker s’est arrêtée).
 - Corrigé une erreur HTML : étoiles des avis en `<span>` (plus de `<div>` dans un `<p>`).
 
 **Hébergement**
@@ -134,6 +144,11 @@
 - Démo Render : le formulaire n’envoie pas d’e-mail (les demandes restent dans
   les journaux de Render), l’API met jusqu’à une minute à se réveiller, et la
   base gratuite expire vers le 5 janvier 2027 (30 jours).
+- Démo Render : le site et l’API se déploient en même temps. Si le build du
+  site passe avant le redémarrage de l’API, les nouvelles données ne sont pas
+  dans le HTML (le navigateur les charge quand même) : relancer un « Manual
+  Deploy » du site.
+- Google ne voit les modifications de contenu qu’après un nouveau build du site.
 - L’API Google Places ne renvoie que 5 avis : la fiche en compte 6. Tous les
   avis seraient accessibles avec l’API Google Business Profile (accès à
   demander à Google, compte de l’artisan).
@@ -148,8 +163,11 @@
   formulaire collecte des données personnelles).
 - Créer la base PostgreSQL dans le cPanel d’O2switch au moment de la mise en
   production, puis y lancer `npm run db:create`.
+- Vérifier la section Services sur la démo Render (6 prestations dans le code
+  source de la page).
 - Dashboard : connexion, envoi signé vers Cloudinary, ajout, modification et
-  suppression des réalisations.
+  suppression des prestations et des réalisations, puis nouveau build du site
+  lancé automatiquement (hook de déploiement) pour le référencement.
 
 ## 2026-10-20
 
