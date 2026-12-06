@@ -2,7 +2,7 @@
  * Tests de la route POST /api/contact (sans clé Resend : aucun e-mail n'est envoyé).
  * Couvre la chaîne index.router → contact.router → validation Zod → contrôleur.
  */
-import { after, before, describe, it } from 'node:test';
+import { after, before, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -15,6 +15,7 @@ process.env.RESEND_API_KEY = '';
 
 const { app } = await import('../src/app.js');
 const { buildContactEmail } = await import('../src/services/mail.service.js');
+const { config } = await import('../src/config.js');
 
 const validRequest = {
   fullName: 'Jean Dupont',
@@ -89,6 +90,31 @@ describe('POST /api/contact', () => {
       headers: { Origin: 'http://localhost:3000', 'Access-Control-Request-Method': 'POST' },
     });
     assert.equal(response.headers.get('access-control-allow-origin'), 'http://localhost:3000');
+  });
+});
+
+describe('Envoi par Resend', () => {
+  it('répond 503 avec un message utile quand Resend refuse l’envoi', async () => {
+    config.mail = { resendApiKey: 're_test', from: 'site@example.com', to: 'artisan@example.com' };
+    // Seuls les appels à Resend sont simulés ; les appels au serveur de test passent.
+    const realFetch = globalThis.fetch;
+    mock.method(globalThis, 'fetch', (input: string | URL | Request, init?: RequestInit) =>
+      String(input).includes('resend.com')
+        ? Promise.resolve(Response.json({ name: 'validation_error', message: 'Domaine non vérifié' }, { status: 422 }))
+        : realFetch(input, init),
+    );
+    mock.method(console, 'error', () => {});
+
+    try {
+      const response = await postContact(validRequest);
+      assert.equal(response.status, 503);
+      const { error } = await response.json();
+      assert.match(error, /n'a pas pu être envoyée/);
+      assert.doesNotMatch(error, /Domaine non vérifié/);
+    } finally {
+      mock.restoreAll();
+      config.mail = null;
+    }
   });
 });
 

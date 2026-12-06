@@ -37,12 +37,14 @@ const envSchema = z
     GOOGLE_API_KEY: optionalText(),
     PLACE_ID: optionalText(),
   })
-  // En production, l'envoi des demandes de contact doit être configuré.
+  // Envoi des e-mails : obligatoire en production ; avec une clé Resend, expéditeur et destinataire requis.
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV !== 'production') return;
+    const required = env.NODE_ENV === 'production' || env.RESEND_API_KEY;
+    if (!required) return;
     for (const key of ['RESEND_API_KEY', 'MAIL_FROM', 'MAIL_TO'] as const) {
       if (!env[key]) {
-        ctx.addIssue({ code: 'custom', path: [key], message: `${key} doit être définie en production.` });
+        const reason = env.NODE_ENV === 'production' ? 'en production' : 'avec une clé Resend';
+        ctx.addIssue({ code: 'custom', path: [key], message: `${key} doit être définie ${reason}.` });
       }
     }
   });
@@ -65,12 +67,11 @@ export const config = {
   trustProxy: env.TRUST_PROXY === undefined ? undefined : Number(env.TRUST_PROXY) || env.TRUST_PROXY,
   /** Absente : l'API fonctionne sans base (cache des avis en mémoire seulement). */
   databaseUrl: env.DATABASE_URL,
-  mail: {
-    /** Absente hors production : l'e-mail est affiché dans la console au lieu d'être envoyé. */
-    resendApiKey: env.RESEND_API_KEY,
-    from: env.MAIL_FROM,
-    to: env.MAIL_TO,
-  },
+  /** Null hors production sans clé Resend : l'e-mail est affiché dans la console au lieu d'être envoyé. */
+  mail:
+    env.RESEND_API_KEY && env.MAIL_FROM && env.MAIL_TO
+      ? { resendApiKey: env.RESEND_API_KEY, from: env.MAIL_FROM, to: env.MAIL_TO }
+      : null,
   google: {
     apiKey: env.GOOGLE_API_KEY,
     placeId: env.PLACE_ID,

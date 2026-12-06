@@ -7,6 +7,7 @@
 import { Resend } from 'resend';
 import type { ContactRequest } from '../@types/index.js';
 import { config } from '../config.js';
+import { ServiceUnavailableError } from '../lib/errors.js';
 
 /** Échappe le texte saisi par le visiteur avant de l'insérer dans le HTML de l'e-mail. */
 function escapeHtml(value: string): string {
@@ -54,24 +55,18 @@ export function buildContactEmail(request: ContactRequest) {
 
 /** Envoie la demande à l'artisan ; « Répondre » dans sa messagerie écrit directement au visiteur. */
 export async function sendContactEmail(request: ContactRequest): Promise<void> {
-  const { resendApiKey: apiKey, from, to } = config.mail;
   const { subject, text, html } = buildContactEmail(request);
 
-  if (!apiKey) {
-    if (config.isProduction) {
-      throw new Error('RESEND_API_KEY doit être définie en production.');
-    }
+  // Sans Resend (impossible en production, voir config.ts) : affichage dans la console.
+  if (!config.mail) {
     if (!config.isTest) {
-      console.info(`[mail non envoyé — aucune clé Resend]\nÀ : ${to}\nSujet : ${subject}\n\n${text}\n`);
+      console.info(`[mail non envoyé — aucune clé Resend]\nSujet : ${subject}\n\n${text}\n`);
     }
     return;
   }
 
-  if (!from || !to) {
-    throw new Error('MAIL_FROM et MAIL_TO doivent être définies pour envoyer les e-mails.');
-  }
-
-  const resend = new Resend(apiKey);
+  const { resendApiKey, from, to } = config.mail;
+  const resend = new Resend(resendApiKey);
   const { error } = await resend.emails.send({
     from,
     to,
@@ -82,6 +77,10 @@ export async function sendContactEmail(request: ContactRequest): Promise<void> {
   });
 
   if (error) {
-    throw new Error(`Échec de l'envoi Resend : ${error.message}`);
+    // Le détail reste dans les journaux ; le visiteur reçoit un message utile.
+    console.error(`Échec de l'envoi Resend : ${error.message}`);
+    throw new ServiceUnavailableError(
+      "La demande n'a pas pu être envoyée. Merci de réessayer plus tard ou d'appeler le 06 68 81 66 88.",
+    );
   }
 }
