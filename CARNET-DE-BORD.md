@@ -1,5 +1,25 @@
 # Carnet de bord — SC Plaquiste
 
+## 2026-10-20
+
+### Travail réalisé
+
+- Intégré les sections principales, le Header et le Footer à partir de la
+  maquette HTML validée.
+- Ajouté les styles responsives dans les CSS Modules pour adapter les sections,
+  le menu et le pied de page aux petits et grands écrans.
+- Relié le bouton burger à l’ouverture et à la fermeture du menu mobile, et
+  configuré les liens d’ancrage vers les sections de la page.
+- Placé les sections dans la page d’accueil et le Header et le Footer dans le
+  layout racine.
+- Ajouté le lien « Aller au contenu » et relié sa cible à l’élément `main`.
+- Corrigé le chemin du logo pour son affichage dans le Header et le Footer.
+
+### À poursuivre
+
+- Comparer l’affichage complet à la maquette sur mobile et ordinateur, puis
+  corriger les éventuels écarts visuels.
+
 ## 2026-10-17
 
 ### Travail réalisé

@@ -80,3 +80,30 @@
     padding-block: 6rem;
   }
 }
+
+/* Survol des boutons : soulèvement, ombre et léger appui au clic. */
+.button {
+  transition:
+    transform var(--hover-duration) var(--hover-ease),
+    box-shadow var(--hover-duration) var(--hover-ease),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+.button:active {
+  transform: translateY(0) scale(0.97);
+}
+
+@media (hover: hover) {
+  .button-outline:hover {
+    background-color: rgb(255 255 255 / 10%);
+  }
+}

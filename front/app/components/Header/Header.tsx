@@ -1,13 +1,28 @@
 "use client"
 
 /** En-tête partagé : coordonnées, identité du site et navigation principale. */
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Image from "next/image"
 import styles from "./Header.module.css"
 
-/** Affiche l'en-tête et contrôle l'ouverture du menu sur mobile. */
+/** Défilement, en pixels, à partir duquel l'en-tête se réduit et devient translucide. */
+const SCROLL_THRESHOLD = 40
+
+/** Affiche l'en-tête, contrôle le menu mobile et réduit l'en-tête au défilement. */
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  useEffect(() => {
+    /** Passe l'en-tête en version compacte dès que la page a un peu défilé. */
+    function handleScroll() {
+      setIsScrolled(window.scrollY > SCROLL_THRESHOLD)
+    }
+
+    handleScroll()
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
 
   /** Ferme le menu après le choix d'une section. */
   function closeMenu() {
@@ -22,9 +37,9 @@ export default function Header() {
           <a href="tel:0668816688">06 68 81 66 88</a>
         </div>
       </div>
-      <header className={styles.siteHeader}>
+      <header className={`${styles.siteHeader} ${isScrolled ? styles.siteHeaderScrolled : ""}`}>
         <div className={styles.siteHeaderNav}>
-          <a href="#home" className={styles.logo} aria-label="SC Plaquiste — retour à l'accueil" onClick={closeMenu}>
+          <a href="" className={styles.logo} aria-label="SC Plaquiste — retour à l'accueil" onClick={closeMenu}>
             <span className={styles.logoBadge}>
               <Image src="/logo.png" alt="Logo SC Plaquiste — Plaquiste, Jointeur, Isolation" width={60} height={60} />
             </span>
@@ -43,12 +58,12 @@ export default function Header() {
 
           <nav aria-label="Navigation principale">
             <ul id="primary-navigation" className={`${styles.navLinks} ${isMenuOpen ? styles.navLinksOpen : ""}`}>
-              <li><a href="#about" onClick={closeMenu}>À propos</a></li>
-              <li><a href="#commitments" onClick={closeMenu}>Engagements</a></li>
-              <li><a href="#services" onClick={closeMenu}>Services</a></li>
-              <li><a href="#projects" onClick={closeMenu}>Réalisations</a></li>
-              <li><a href="#google-reviews" onClick={closeMenu}>Avis</a></li>
-              <li><a href="#contact" onClick={closeMenu}>Contact</a></li>
+              <li><a href="#about" onClick={closeMenu}><span className={styles.navLabel}>À propos</span></a></li>
+              <li><a href="#commitments" onClick={closeMenu}><span className={styles.navLabel}>Engagements</span></a></li>
+              <li><a href="#services" onClick={closeMenu}><span className={styles.navLabel}>Services</span></a></li>
+              <li><a href="#projects" onClick={closeMenu}><span className={styles.navLabel}>Réalisations</span></a></li>
+              <li><a href="#google-reviews" onClick={closeMenu}><span className={styles.navLabel}>Avis</span></a></li>
+              <li><a href="#contact" onClick={closeMenu}><span className={styles.navLabel}>Contact</span></a></li>
             </ul>
           </nav>
 

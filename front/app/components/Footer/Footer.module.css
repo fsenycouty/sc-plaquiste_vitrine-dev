@@ -47,10 +47,18 @@
   background: var(--color-white);
 }
 
+/*
+ * Le fichier logo.png a de grandes marges blanches (le dessin occupe ~82 % de la largeur
+ * et se trouve sous le centre). On agrandit l'image au-delà du cercle, qui la coupe,
+ * et on la remonte pour centrer le dessin.
+ */
 .logoBadge img {
-  width: 84%;
-  height: 84%;
+  flex: none;
+  width: 108%;
+  max-width: none;
+  height: 108%;
   object-fit: contain;
+  translate: 0 -6.3%;
 }
 
 .footerNavigationContainer nav {
@@ -160,5 +168,25 @@
 
   .legalLinks {
     width: auto;
+  }
+}
+
+/* Liens du pied de page : grossissent légèrement au survol. */
+.footerLinks a,
+.footerBottom a {
+  display: inline-block;
+  transition:
+    transform var(--hover-duration) var(--hover-ease),
+    color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .footerLinks a:hover,
+  .footerBottom a:hover {
+    transform: scale(1.1);
+  }
+
+  .footerBottom a:hover {
+    color: var(--color-white);
   }
 }

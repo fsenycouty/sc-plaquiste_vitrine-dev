@@ -65,7 +65,8 @@
   display: flex;
   gap: 1.4em;
   overflow-x: auto;
-  padding: 0.3em 0.2em 1em;
+  /* Marge haute pour que les cartes soulevées au survol ne soient pas coupées. */
+  padding: 0.6em 0.2em 1em;
   margin: 0 -0.2em;
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
@@ -117,5 +118,59 @@
 @media (max-width: 859px) {
   .carousel__arrow {
     display: none;
+  }
+}
+
+/* Flèches du carrousel : grossissent et passent au rouge au survol. */
+.carousel__arrow {
+  transition:
+    transform var(--hover-duration) var(--hover-ease),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .carousel__arrow:hover {
+    transform: scale(1.12);
+    border-color: var(--color-red);
+  }
+}
+
+.carousel__arrow:active {
+  transform: scale(0.95);
+}
+
+/* Cartes de réalisations : soulèvement, bordure rouge et étiquette qui passe au rouge. */
+.project-card {
+  transition:
+    transform var(--hover-duration) var(--hover-ease),
+    box-shadow var(--hover-duration) var(--hover-ease),
+    border-color var(--hover-duration) var(--hover-ease);
+}
+
+.project-card span {
+  transition:
+    background-color var(--hover-duration) var(--hover-ease),
+    transform var(--hover-duration) var(--hover-ease);
+}
+
+.project-card img {
+  transition: transform 0.5s var(--hover-ease);
+}
+
+@media (hover: hover) {
+  .project-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-red);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .project-card:hover span {
+    background-color: var(--color-red);
+    transform: translateY(-3px);
+  }
+
+  .project-card:hover img {
+    transform: scale(1.06);
   }
 }

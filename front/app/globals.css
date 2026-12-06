@@ -24,6 +24,18 @@
   --radius-field: 0.75rem;
   --radius-pill: 999px;
   --shadow-card: 0 1rem 2.25rem -1rem rgb(0 0 0 / 55%);
+
+  /* Animations au survol : durée, courbe et ombre communes aux boutons et aux cartes. */
+  --hover-duration: 0.3s;
+  --hover-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --shadow-hover: 0 1.4rem 2.5rem -1.2rem rgb(0 0 0 / 75%);
+
+  /* En-tête collant : taille du logo en haut de page et après défilement. */
+  --logo-size: 120px;
+  --logo-size-compact: 72px;
+  /* Hauteur de l'en-tête compact (logo + marges de 0.4rem + bordure),
+     utilisée pour arrêter les liens d'ancre juste en dessous. */
+  --header-height: calc(var(--logo-size-compact) + 0.8rem + 1px);
 }
 
 *,
@@ -34,6 +46,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Arrête les liens d'ancre sous l'en-tête collant au lieu de cacher le haut des sections. */
+  scroll-padding-top: var(--header-height);
 }
 
 body {
@@ -113,6 +127,108 @@ strong {
 
 .skip-link:focus {
   transform: translateY(0);
+}
+
+/* Fait entrer progressivement les groupes de contenu et les cartes au scroll. */
+@keyframes scroll-reveal {
+  from {
+    opacity: 0;
+    translate: var(--reveal-x, 0) var(--reveal-y, 5.5rem);
+    scale: var(--reveal-scale, 0.9);
+    rotate: var(--reveal-rotate, 0deg);
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 40%) {
+  @media (prefers-reduced-motion: no-preference) {
+    main > section > div:first-child > *:not([class*="carousel"]),
+    main > section article,
+    main > section [class*="-card"] {
+      --reveal-x: 0;
+      --reveal-y: 5.5rem;
+      --reveal-scale: 0.9;
+      --reveal-rotate: 0deg;
+      animation: scroll-reveal 1ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+      animation-timeline: view();
+      /* Termine l'effet pendant l'arrivée de l'élément, même après un clic d'ancre. */
+      animation-range: entry 0% entry 100%;
+    }
+
+    #about > div:first-child > :first-child,
+    #service-area > div:first-child > :first-child,
+    #contact [class*="contact__details"],
+    #commitments [class*="commitment-card"]:nth-child(odd) {
+      --reveal-x: 0;
+      --reveal-y: 5.5rem;
+      --reveal-rotate: 0deg;
+    }
+
+    #about > div:first-child > :last-child,
+    #service-area > div:first-child > :last-child,
+    #contact form,
+    #commitments [class*="commitment-card"]:nth-child(even) {
+      --reveal-x: 0;
+      --reveal-y: 5.5rem;
+      --reveal-rotate: 0deg;
+    }
+
+    #services > div > [class*="carousel"],
+    #projects > div > [class*="carousel"],
+    #google-reviews > div > [class*="carousel"] {
+      --reveal-x: 0;
+      --reveal-y: 4rem;
+      --reveal-scale: 0.96;
+      --reveal-rotate: 0deg;
+      animation: scroll-reveal 1ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+      animation-timeline: view();
+      /* Termine l'effet pendant l'arrivée de l'élément, même après un clic d'ancre. */
+      animation-range: entry 0% entry 100%;
+    }
+
+    #services [class*="service-card"],
+    #projects [class*="project-card"],
+    #google-reviews article {
+      animation: none;
+    }
+
+    @media (min-width: 768px) {
+      main > section > div:first-child > *:not([class*="carousel"]),
+      main > section article,
+      main > section [class*="-card"],
+      #services > div > [class*="carousel"],
+      #projects > div > [class*="carousel"],
+      #google-reviews > div > [class*="carousel"] {
+        --reveal-y: 8rem;
+        --reveal-scale: 0.86;
+        animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @media (min-width: 1024px) {
+        #about > div:first-child > :first-child,
+        #service-area > div:first-child > :first-child,
+        #contact [class*="contact__details"],
+        #commitments [class*="commitment-card"]:nth-child(odd) {
+          --reveal-x: -12rem;
+          --reveal-rotate: -4deg;
+        }
+
+        #about > div:first-child > :last-child,
+        #service-area > div:first-child > :last-child,
+        #contact form,
+        #commitments [class*="commitment-card"]:nth-child(even) {
+          --reveal-x: 12rem;
+          --reveal-rotate: 4deg;
+        }
+      }
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

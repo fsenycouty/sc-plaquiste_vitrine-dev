@@ -7,6 +7,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   // Masque le badge de développement ; les erreurs restent visibles.
   devIndicators: false,
+  // Autorise le chargement des ressources de développement depuis le réseau local.
+  allowedDevOrigins: ['192.168.1.*'],
   // Génère des fichiers HTML/CSS/JS statiques dans out/
   output: 'export',
   // Une page = un dossier contenant index.html (servi tel quel par Apache)

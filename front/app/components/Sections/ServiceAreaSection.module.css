@@ -107,3 +107,14 @@
     columns: 3;
   }
 }
+
+/* Badges des départements : grossissent légèrement au survol. */
+.area-badge {
+  transition: transform var(--hover-duration) var(--hover-ease);
+}
+
+@media (hover: hover) {
+  .area-badge:hover {
+    transform: scale(1.08);
+  }
+}

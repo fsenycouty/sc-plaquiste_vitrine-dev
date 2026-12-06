@@ -3,6 +3,7 @@
  */
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import BackToTop from './components/BackToTop/BackToTop';
 import Footer from './components/Footer/Footer';
 import Header from './components/Header/Header';
 import './globals.css';
@@ -23,6 +24,7 @@ export default function RootLayout({
         <Header />
         {children}
         <Footer />
+        <BackToTop />
       </body>
     </html>
   );

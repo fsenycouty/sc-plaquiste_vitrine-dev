@@ -9,9 +9,11 @@ export default function Footer() {
       <div className={styles.footerNavigation}>
         <div className={styles.footerNavigationContainer}>
           <div className={styles.footerBrand}>
-            <span className={styles.logoBadge}>
-              <Image src="/logo.png" alt="" width={48} height={48} />
-            </span>
+            <a href="" className={styles.logo} aria-label="SC Plaquiste — retour à l'accueil">
+              <span className={styles.logoBadge}>
+                <Image src="/logo.png" alt="Logo SC Plaquiste — Plaquiste, Jointeur, Isolation" width={48} height={48} />
+              </span>
+            </a>
             <strong>SC&nbsp;Plaquiste</strong>
           </div>
           <nav aria-label="Navigation du pied de page">

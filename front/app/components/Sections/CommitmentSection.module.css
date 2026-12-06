@@ -76,3 +76,38 @@
     padding-block: 6rem;
   }
 }
+
+/* Cartes d'engagement : soulèvement, puis l'icône se remplit de rouge et pivote. */
+.commitment-card {
+  transition:
+    transform var(--hover-duration) var(--hover-ease),
+    box-shadow var(--hover-duration) var(--hover-ease),
+    background-color var(--hover-duration) var(--hover-ease);
+}
+
+.commitment-card__icon {
+  transition:
+    transform 0.45s var(--hover-ease),
+    background-color var(--hover-duration) var(--hover-ease);
+}
+
+.commitment-card__icon svg {
+  transition: color var(--hover-duration) var(--hover-ease);
+}
+
+@media (hover: hover) {
+  .commitment-card:hover {
+    transform: translateY(-6px);
+    background-color: var(--color-card-dark);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .commitment-card:hover .commitment-card__icon {
+    transform: scale(1.12) rotate(-8deg);
+    background-color: var(--color-red);
+  }
+
+  .commitment-card:hover .commitment-card__icon svg {
+    color: var(--color-white);
+  }
+}

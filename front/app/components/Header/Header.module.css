@@ -41,7 +41,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding-block: 0.7em;
+  padding-block: 0.7rem;
 }
 
 .logo {
@@ -56,8 +56,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
+  width: var(--logo-size);
+  height: var(--logo-size);
   overflow: hidden;
   border: 3px solid var(--color-red);
   border-radius: 50%;
@@ -65,10 +65,18 @@
   box-shadow: var(--shadow-card);
 }
 
+/*
+ * Le fichier logo.png a de grandes marges blanches (le dessin occupe ~82 % de la largeur
+ * et se trouve sous le centre). On agrandit l'image au-delà du cercle, qui la coupe,
+ * et on la remonte pour centrer le dessin.
+ */
 .logoBadge img {
-  width: 84%;
-  height: 84%;
+  flex: none;
+  width: 108%;
+  max-width: none;
+  height: 108%;
   object-fit: contain;
+  translate: 0 -6.3%;
 }
 
 .navLinks {
@@ -102,15 +110,34 @@
 .navLinks a {
   padding: 0.9em 1.25rem;
   color: var(--color-white);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 700;
   text-decoration: none;
   text-transform: uppercase;
 }
 
-.navLinks a:hover,
-.navLinks a:focus-visible {
-  color: var(--color-red-text);
+/* Libellé du menu : la couleur remplit les lettres de gauche à droite au survol. */
+.navLabel {
+  background-image: linear-gradient(to right, var(--color-red-text) 50%, var(--color-white) 50%);
+  background-position: 100% 0;
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  transition: background-position 0.4s ease;
+}
+
+.navLinks a:hover .navLabel,
+.navLinks a:focus-visible .navLabel {
+  background-position: 0 0;
+}
+
+/* Mode contraste élevé : le texte transparent disparaîtrait, on garde la couleur système. */
+@media (forced-colors: active) {
+  .navLabel {
+    background: none;
+    color: LinkText;
+  }
 }
 
 .menuToggle {
@@ -183,7 +210,7 @@
   .navLinks a {
     width: auto;
     padding: 0.5em 0;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     white-space: nowrap;
   }
 
@@ -194,5 +221,106 @@
   .navCta {
     display: inline-flex;
     flex: none;
+  }
+}
+
+/* Bouton « Devis gratuit » et menu burger : animations au survol. */
+.navCta {
+  transition:
+    transform var(--hover-duration) var(--hover-ease),
+    box-shadow var(--hover-duration) var(--hover-ease),
+    background-color 0.2s ease;
+}
+
+.menuToggle {
+  transition:
+    transform var(--hover-duration) var(--hover-ease),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .navCta:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .menuToggle:hover {
+    transform: scale(1.06);
+    border-color: var(--color-red-text);
+    background-color: rgb(255 255 255 / 8%);
+  }
+}
+
+.navCta:active,
+.menuToggle:active {
+  transform: scale(0.96);
+}
+
+/*
+ * En-tête compact au défilement : fond translucide flouté, logo et marges réduits
+ * (la hauteur diminue réellement) et menu légèrement dézoomé.
+ * La hauteur perdue est rendue en `margin-bottom`, avec la même durée et la même
+ * courbe : l'espace occupé dans la page reste constant, le contenu ne saute pas.
+ */
+.siteHeader {
+  /* Hauteur perdue : écart de taille du logo + marges 0.7rem → 0.4rem (haut et bas). */
+  --header-shrink: calc(var(--logo-size) - var(--logo-size-compact) + 0.6rem);
+
+  margin-bottom: 0;
+  transition:
+    background-color 0.35s var(--hover-ease),
+    box-shadow 0.35s var(--hover-ease),
+    backdrop-filter 0.35s var(--hover-ease),
+    margin-bottom 0.35s var(--hover-ease);
+}
+
+.siteHeaderNav {
+  transition: padding-block 0.35s var(--hover-ease);
+}
+
+.logoBadge {
+  transition:
+    width 0.35s var(--hover-ease),
+    height 0.35s var(--hover-ease);
+}
+
+.siteHeaderScrolled {
+  margin-bottom: var(--header-shrink);
+  background-color: rgb(15 14 17 / 72%);
+  box-shadow: 0 0.6rem 1.5rem -1rem rgb(0 0 0 / 80%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+
+.siteHeaderScrolled .siteHeaderNav {
+  padding-block: 0.4rem;
+}
+
+.siteHeaderScrolled .logoBadge {
+  width: var(--logo-size-compact);
+  height: var(--logo-size-compact);
+}
+
+.menuToggle,
+.navCta {
+  transform-origin: right center;
+  transition-property: scale, transform, box-shadow, background-color, border-color;
+  transition-duration: 0.35s;
+  transition-timing-function: var(--hover-ease);
+}
+
+.siteHeaderScrolled .menuToggle {
+  scale: 0.9;
+}
+
+@media (min-width: 860px) {
+  .navLinks {
+    transition: scale 0.35s var(--hover-ease);
+  }
+
+  .siteHeaderScrolled .navLinks,
+  .siteHeaderScrolled .navCta {
+    scale: 0.9;
   }
 }
