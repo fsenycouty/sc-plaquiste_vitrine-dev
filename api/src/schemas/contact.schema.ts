@@ -15,6 +15,23 @@ export const SERVICES = [
   'Autre / je ne sais pas encore',
 ] as const satisfies readonly Service[];
 
+/** Numéro français à 10 chiffres, une fois les séparateurs retirés : 0 puis 1 à 9, puis 8 chiffres. */
+const FRENCH_PHONE = /^0[1-9]\d{8}$/;
+
+/**
+ * Ramène un numéro saisi à ses 10 chiffres nationaux : retire espaces, points, tirets
+ * et parenthèses, et remplace l'indicatif +33 ou 0033 (suivi ou non d'un 0) par 0.
+ * Ex. « +33 (0)6 12 34 56 78 » → « 0612345678 ».
+ */
+export function normalizeFrenchPhone(value: string): string {
+  return value.replace(/[\s.\-()]/g, '').replace(/^(?:\+33|0033)0?/, '0');
+}
+
+/** Présente un numéro national par paires de chiffres : « 06 12 34 56 78 ». */
+function formatFrenchPhone(digits: string): string {
+  return digits.replace(/(\d{2})(?=\d)/g, '$1 ');
+}
+
 /** Champ texte obligatoire, avec un message dédié quand il est absent. */
 function requiredText(label: string) {
   return z.string({ error: `${label} est obligatoire.` }).trim();
@@ -24,10 +41,17 @@ export const contactSchema = z.object({
   fullName: requiredText('Le nom')
     .min(2, { error: 'Le nom doit contenir au moins 2 caractères.' })
     .max(100, { error: 'Le nom ne doit pas dépasser 100 caractères.' }),
-  // Chiffres, espaces, points, tirets et « + » initial : 06 68 81 66 88, +33 6 68 81 66 88…
-  phone: requiredText('Le numéro de téléphone').regex(/^\+?[0-9 .-]{10,20}$/, {
-    error: 'Le numéro de téléphone n’est pas valide.',
-  }),
+  // Numéro français uniquement (fixe ou mobile), avec ou sans +33 / 0033,
+  // séparateurs libres ; renvoyé au format « 06 12 34 56 78 ».
+  phone: requiredText('Le numéro de téléphone')
+    .max(25, { error: 'Le numéro de téléphone n’est pas valide.' })
+    .transform(normalizeFrenchPhone)
+    .pipe(
+      z.string().regex(FRENCH_PHONE, {
+        error: 'Le numéro de téléphone doit être un numéro français, par exemple 06 12 34 56 78 ou +33 6 12 34 56 78.',
+      }),
+    )
+    .transform(formatFrenchPhone),
   email: requiredText('L’adresse e-mail')
     .max(254, { error: 'L’adresse e-mail est trop longue.' })
     .pipe(z.email({ error: 'L’adresse e-mail n’est pas valide.' })),

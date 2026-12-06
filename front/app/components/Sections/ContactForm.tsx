@@ -21,6 +21,12 @@ const SERVICES: Service[] = [
   "Autre / je ne sais pas encore",
 ]
 
+/**
+ * Numéro français (fixe ou mobile), avec ou sans +33 / 0033 et séparateurs (espace, point, tiret).
+ * Même règle que le schéma Zod de l'API, qui fait la vérification définitive.
+ */
+const FRENCH_PHONE_PATTERN = String.raw`\s*(?:(?:\+|00)33\s?(?:\(0\))?\s?|0)[1-9](?:[\s.\-]?\d{2}){4}\s*`
+
 const NETWORK_ERROR =
   "La demande n'a pas pu être envoyée. Vérifiez votre connexion ou appelez le 06 68 81 66 88."
 
@@ -65,7 +71,18 @@ export default function ContactForm() {
       </div>
       <div className={styles["form-field"]}>
         <label htmlFor="phone">Votre numéro</label>
-        <input type="tel" id="phone" name="phone" autoComplete="tel" pattern="\+?[0-9 .\-]{10,20}" title="Exemple : 06 12 34 56 78" required />
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          autoComplete="tel"
+          pattern={FRENCH_PHONE_PATTERN}
+          maxLength={25}
+          title="Numéro français, par exemple 06 12 34 56 78 ou +33 6 12 34 56 78"
+          aria-describedby="phone-hint"
+          required
+        />
+        <p id="phone-hint" className={styles["form-hint"]}>Exemple : 06 12 34 56 78 ou +33 6 12 34 56 78</p>
       </div>
       <div className={styles["form-field"]}>
         <label htmlFor="email">Votre email</label>
