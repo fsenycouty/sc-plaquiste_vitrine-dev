@@ -1,5 +1,5 @@
 -- Réalisations de la galerie (photos temporaires, en attendant le dashboard).
--- Usage : npm run db:seed
+-- Usage : npm run db:seed (avec data/seed_services.sql)
 --
 -- ATTENTION : remplace toute la liste des réalisations.
 -- Pour chaque photo, copier son « Public ID » depuis la médiathèque Cloudinary

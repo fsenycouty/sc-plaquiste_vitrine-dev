@@ -4,7 +4,7 @@
   padding-block: 3.5rem;
 }
 .projects h2 {
-  color: var(--color-red);
+  color: var(--color-red-text);
 }
 .project-card {
   flex: 0 0 min(320px, 100%);

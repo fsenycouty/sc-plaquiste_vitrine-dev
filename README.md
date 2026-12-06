@@ -28,7 +28,7 @@ prévoit un dashboard privé, conçu comme une **PWA installable sur mobile**.
 - Maquette approuvée (`_docs/conception/ui/`) intégrée : sections, menu, animations.
 - Formulaire de contact relié à l'API (validation Zod, envoi par Resend).
 - Avis Google affichés depuis l'API, avec un appel à Google par jour au plus.
-- Galerie des réalisations chargée depuis l'API, photos hébergées sur Cloudinary
+- Prestations et réalisations chargées depuis l'API, photos hébergées sur Cloudinary
   (photos temporaires en attendant les vraies photos de chantier).
 - Mentions légales et politique de confidentialité à rédiger avant la mise en production.
 - Référencement local à finaliser.
@@ -54,6 +54,23 @@ native séparée n'est pas dans le périmètre actuel.
 - **Avis** : Google Places API (New), sous réserve de configurer et protéger la
   clé selon son usage côté serveur ou navigateur.
 - **Hébergement** : O2switch, offre mutualisée (voir ci-dessous).
+
+## Référencement : données de l'API écrites au build
+
+Le site est exporté en statique (`output: 'export'`) : aucun serveur Next en
+production. Pour que Google lise les prestations, les réalisations et les avis :
+
+- **au build**, les sections (`ServiceSection`, `ProjectSection`, `ReviewSection`,
+  composants serveur) lisent l'API et écrivent les données dans le HTML
+  (`front/app/lib/fetchAtBuild.ts`) ;
+- **dans le navigateur**, les galeries affichent ces données tout de suite, puis
+  les remplacent par la réponse de l'API si elle a changé depuis le build
+  (`front/app/hooks/useApiData.ts`).
+
+Si l'API ne répond pas pendant le build, celui-ci réussit quand même : les
+galeries chargent alors leurs données dans le navigateur. Une modification faite
+depuis le dashboard est donc visible tout de suite par les visiteurs, et par
+Google après le build suivant (à relancer après les changements importants).
 
 ## Hébergement : O2switch mutualisé
 
@@ -106,14 +123,17 @@ Version de démonstration pour montrer l'avancement à l'artisan, décrite dans
 
 - L'API gratuite s'endort après 15 minutes sans visite : les avis et les
   réalisations mettent 30 à 60 secondes à apparaître au réveil.
-- Les tables sont créées et la liste des réalisations rechargée à chaque démarrage
-  de l'API (`data/create_tables.sql`, `data/seed_projects.sql`).
+- Les tables sont créées et les prestations et réalisations rechargées à chaque
+  démarrage de l'API (`data/create_tables.sql`, `data/seed_services.sql`,
+  `data/seed_projects.sql`).
 - Le formulaire n'envoie pas d'e-mail (pas de Resend) : les demandes sont écrites
   dans les journaux de l'API sur Render.
 - La clé Google ne doit pas être restreinte à une adresse IP (celles de Render
   varient) ; garder la restriction à « Places API (New) ».
 - Le site envoie `X-Robots-Tag: noindex` : il n'apparaît pas dans les moteurs de recherche.
 - La base PostgreSQL gratuite expire 30 jours après sa création.
+- Le site lit l'API pendant son build : un nouveau déploiement du site (« Manual
+  Deploy ») met à jour le HTML vu par Google après une modification des données.
 
 ## Configuration des e-mails
 
@@ -181,9 +201,11 @@ les tables une fois avec `npm run db:create` (script rejouable). La table
 Google à un par jour, même après un redémarrage de l'API. Sans base configurée,
 l'API fonctionne avec un cache en mémoire uniquement.
 
-Réalisations (galerie du site) : déposer les photos dans la médiathèque Cloudinary,
-copier le « Public ID » de chaque photo dans `api/data/seed_projects.sql`, puis
-lancer `npm run db:seed` (remplace toute la liste). Côté front, renseigner
+Prestations et réalisations (sections Services et Réalisations, chargées depuis
+l'API) : déposer les photos dans la médiathèque Cloudinary, copier le « Public ID »
+de chaque photo dans `api/data/seed_services.sql` ou `api/data/seed_projects.sql`,
+puis lancer `npm run db:seed` (remplace les deux listes). La photo de la section
+À propos reste dans le code (`AboutSection.tsx`). Côté front, renseigner
 `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` dans `front/.env.local`. Le dashboard
 remplacera cette étape manuelle.
 

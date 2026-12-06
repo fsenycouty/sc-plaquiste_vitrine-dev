@@ -67,6 +67,21 @@
   3 sur les cartes Cloisons, Faux plafonds et Jointoiement (identifiants dans le
   code), 3 dans les Réalisations (base). Les montages en hauteur sont coupés par
   le recadrage : préférer des montages côte à côte ou des photos simples.
+- Passé la section « La gamme de services » par l'API : table `services`
+  (titre, texte avec **gras**, photo facultative, ordre), route
+  `GET /api/services`, liste de départ dans `data/seed_services.sql`. Les cartes
+  sans photo gardent le cadre d'attente ; message avec le téléphone si l'API est
+  injoignable. La photo d'À propos reste dans le code.
+- Regroupé le chargement des galeries (Services, Réalisations, Avis) dans le
+  hook `useApiData`.
+- Référencement : les sections Services, Réalisations et Avis lisent l'API
+  pendant le build (composants serveur, `fetchAtBuild`) et écrivent les données
+  dans le HTML ; les galeries les rafraîchissent ensuite dans le navigateur.
+  Build réussi même sans API (repli sur le chargement dans le navigateur).
+  Option retenue plutôt qu'un serveur Next (lent au réveil sur le mutualisé).
+- Limité à 5 s l'attente de connexion à PostgreSQL : base arrêtée, l'API
+  répond par une erreur au lieu de rester bloquée.
+- Aligné la couleur du titre des Réalisations sur celle des autres sections.
 - Défini le fonctionnement prévu avec le dashboard : envoi des photos du
   téléphone directement à Cloudinary (signé par l’API), Public ID enregistré en
   base, suppression côté serveur.
@@ -126,7 +141,7 @@
 ### À poursuivre
 
 - Remplacer les photos temporaires par les vraies photos de chantier (Public ID
-  dans `data/seed_projects.sql` et dans les sections Services et À propos) et
+  dans `data/seed_services.sql`, `data/seed_projects.sql` et `AboutSection.tsx`) et
   ajouter les photos des cartes Ratissage, Mur crépi intérieur et Isolation.
 - Configurer Resend : clé API, domaine vérifié et `MAIL_FROM`.
 - Rédiger les mentions légales et la politique de confidentialité (le

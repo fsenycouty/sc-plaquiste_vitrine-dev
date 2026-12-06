@@ -15,6 +15,7 @@ export type {
   Review,
   ReviewsSummary,
   Service,
+  ServiceOffering,
 } from '@shared/types/index.js';
 
 export type { GooglePlace } from '../schemas/google-place.schema.js';

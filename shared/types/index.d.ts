@@ -69,6 +69,22 @@ export type ReviewsSummary = {
   reviews: Review[];
 };
 
+// ---------- Prestations : GET /api/services ----------
+
+/**
+ * Prestation affichée dans la section « La gamme de services ».
+ * (À ne pas confondre avec `Service`, la liste du sélecteur du formulaire de contact.)
+ */
+export type ServiceOffering = {
+  id: number;
+  title: string;
+  /** Texte de la carte ; le texte entre **doubles étoiles** est affiché en gras. */
+  description: string;
+  /** Identifiant de la photo dans Cloudinary, ou null si la prestation n'a pas encore de photo. */
+  imagePublicId: string | null;
+  imageAlt: string | null;
+};
+
 // ---------- Réalisations : GET /api/projects ----------
 
 /** Réalisation affichée dans la galerie ; la photo est hébergée sur Cloudinary. */

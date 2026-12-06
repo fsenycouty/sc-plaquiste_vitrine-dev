@@ -11,6 +11,21 @@ CREATE TABLE IF NOT EXISTS google_reviews_cache (
   fetched_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Prestations affichées dans la section « La gamme de services » ; photo facultative (Cloudinary).
+-- Dans `description`, le texte entre **doubles étoiles** est affiché en gras.
+-- Remplie pour l'instant par data/seed_services.sql, plus tard par le dashboard.
+CREATE TABLE IF NOT EXISTS services (
+  id              INTEGER     GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title           TEXT        NOT NULL UNIQUE,
+  description     TEXT        NOT NULL,
+  image_public_id TEXT,
+  image_alt       TEXT,
+  position        SMALLINT    NOT NULL DEFAULT 0,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Une photo a toujours une description pour les lecteurs d'écran.
+  CHECK (image_public_id IS NULL OR image_alt IS NOT NULL)
+);
+
 -- Réalisations affichées dans la galerie du site ; les photos sont hébergées sur Cloudinary.
 -- `image_public_id` est l'identifiant de la photo dans Cloudinary (« Public ID »).
 -- Remplie pour l'instant par data/seed_projects.sql, plus tard par le dashboard.

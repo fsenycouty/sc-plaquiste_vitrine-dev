@@ -1,42 +1,19 @@
 "use client"
 
 /** Réalisations : charge la liste depuis l'API et affiche les photos Cloudinary dans la galerie partagée. */
-import { useEffect, useState } from "react"
 import type { Project } from "@shared/types"
-import { apiUrl, cloudinaryImageUrl } from "../../config"
+import { cloudinaryImageUrl } from "../../config"
+import { useApiData } from "../../hooks/useApiData"
 import Carousel from "../Carousel/Carousel"
 import styles from "./ProjectSection.module.css"
-
-type State =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; projects: Project[] }
 
 /** Largeurs proposées au navigateur, qui choisit selon l'écran et la densité de pixels. */
 const IMAGE_WIDTHS = [320, 480, 640, 960]
 
-/** Charge les réalisations et les affiche dans une galerie horizontale. */
-export default function ProjectGallery() {
-  const [state, setState] = useState<State>({ status: "loading" })
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    fetch(apiUrl("/api/projects"), { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return response.json() as Promise<Project[]>
-      })
-      .then((projects) => setState({ status: "ready", projects }))
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return
-        setState({ status: "error" })
-      })
-
-    return () => controller.abort()
-  }, [])
-
-  const projects = state.status === "ready" ? state.projects : []
+/** Affiche les réalisations lues au build, puis les met à jour depuis l'API. */
+export default function ProjectGallery({ initialData }: { initialData: Project[] | null }) {
+  const state = useApiData<Project[]>("/api/projects", initialData)
+  const projects = state.status === "ready" ? state.data : []
 
   return (
     <Carousel

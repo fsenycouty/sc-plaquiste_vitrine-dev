@@ -1,17 +1,11 @@
 "use client"
 
 /** Avis Google : charge la note et les avis depuis l'API et les affiche dans la galerie partagée. */
-import { useEffect, useState } from "react"
 import Image from "next/image"
 import type { ReviewsSummary } from "@shared/types"
 import Carousel from "../Carousel/Carousel"
-import { apiUrl } from "../../config"
+import { useApiData } from "../../hooks/useApiData"
 import styles from "./ReviewSection.module.css"
-
-type State =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "ready"; data: ReviewsSummary }
 
 /** Affiche une note sur 5 en étoiles, avec un libellé lisible par les lecteurs d'écran. */
 function Stars({ rating }: { rating: number }) {
@@ -24,26 +18,9 @@ function Stars({ rating }: { rating: number }) {
   )
 }
 
-/** Charge les avis et les affiche dans une galerie horizontale. */
-export default function ReviewCarousel() {
-  const [state, setState] = useState<State>({ status: "loading" })
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    fetch(apiUrl("/api/reviews"), { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return response.json() as Promise<ReviewsSummary>
-      })
-      .then((data) => setState({ status: "ready", data }))
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return
-        setState({ status: "error" })
-      })
-
-    return () => controller.abort()
-  }, [])
+/** Affiche les avis lus au build, puis les met à jour depuis l'API. */
+export default function ReviewCarousel({ initialData }: { initialData: ReviewsSummary | null }) {
+  const state = useApiData<ReviewsSummary>("/api/reviews", initialData)
 
   const data = state.status === "ready" ? state.data : null
   const reviews = data?.reviews ?? []

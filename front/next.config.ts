@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // Pas de serveur d'optimisation d'images en statique ; les fichiers sont servis tels quels
   images: { unoptimized: true },
+  // Au build, les sections lisent l'API (jusqu'à 90 s si l'API Render se réveille) :
+  // délai par page relevé au-delà des 60 s par défaut.
+  staticPageGenerationTimeout: 180,
 };
 
 export default nextConfig;

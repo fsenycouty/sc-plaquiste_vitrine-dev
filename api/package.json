@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "db:create": "tsx src/database/run-sql.ts data/create_tables.sql",
-    "db:seed": "tsx src/database/run-sql.ts data/seed_projects.sql"
+    "db:seed": "tsx src/database/run-sql.ts data/seed_services.sql data/seed_projects.sql"
   },
   "dependencies": {
     "cors": "^2.8.6",

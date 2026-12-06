@@ -27,6 +27,13 @@
   );
   border: 1px solid var(--color-border-dark);
 }
+/* Message affiché à la place des cartes (API injoignable ou liste vide). */
+.service-card--message {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: var(--color-white);
+}
 .service-card__photo img {
   display: block;
   width: 100%;

@@ -14,11 +14,10 @@ services:
     region: frankfurt
     rootDir: api
     buildCommand: npm ci && npm run build
-    # Crée les tables puis recharge la liste des réalisations à chaque démarrage
-    # (scripts rejouables), avant de lancer l'API.
+    # Crée les tables puis recharge les prestations et les réalisations à chaque
+    # démarrage (scripts rejouables), avant de lancer l'API.
     startCommand: >-
-      node dist/database/run-sql.js data/create_tables.sql &&
-      node dist/database/run-sql.js data/seed_projects.sql &&
+      node dist/database/run-sql.js data/create_tables.sql data/seed_services.sql data/seed_projects.sql &&
       npm start
     healthCheckPath: /api/health
     envVars:
