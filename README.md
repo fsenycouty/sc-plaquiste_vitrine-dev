@@ -50,7 +50,37 @@ native séparée n'est pas dans le périmètre actuel.
   `scplaquiste64@gmail.com`.
 - **Avis** : Google Places API (New), sous réserve de configurer et protéger la
   clé selon son usage côté serveur ou navigateur.
-- **Hébergement envisagé** : O2switch pour le site statique et l'API Node.js.
+- **Hébergement** : O2switch, offre mutualisée (voir ci-dessous).
+
+## Hébergement : O2switch mutualisé
+
+**Décision** : le site, l'API et le futur dashboard sont hébergés sur l'offre
+**mutualisée** d'O2switch, et non sur un VPS.
+
+- **Site vitrine et dashboard PWA** : fichiers statiques (`front/out/`) servis
+  par Apache, en HTTPS avec le certificat gratuit AutoSSL (obligatoire pour la PWA).
+- **API Express** : application Node.js lancée par « Setup Node.js App »
+  (Phusion Passenger) dans le cPanel, sur un sous-domaine (`api.sondomaine.fr`).
+- **Base de données** : Neon pour l'instant ; PostgreSQL d'O2switch reste
+  possible en changeant seulement `DATABASE_URL`.
+
+**Pourquoi le mutualisé suffit** : un site vitrine à faible trafic et un dashboard
+utilisé par une seule personne (l'artisan). L'hébergeur gère le système, la
+sécurité, les sauvegardes, le HTTPS et les e-mails ; il n'y a aucun serveur à
+administrer. Un VPS ne serait utile qu'en cas de besoins lourds (nombreux
+utilisateurs, traitement d'images côté serveur, temps réel, Docker).
+
+**Contraintes à respecter** :
+
+- Envoyer les photos du dashboard **directement à Cloudinary** depuis le
+  navigateur (envoi signé par l'API), sans les faire transiter par l'API.
+- Activer `trust proxy` (`TRUST_PROXY=1`) : Apache est placé devant Node, et
+  sans ce réglage la limite d'envois par IP et les cookies sécurisés ne
+  fonctionnent pas.
+- Ne rien garder d'important en mémoire : Passenger peut arrêter l'API
+  inactive (d'où le cache des avis Google en base). La première requête après
+  une pause est plus lente.
+- Tâches planifiées éventuelles : tâches Cron du cPanel, pas de processus permanent.
 
 ## Configuration des e-mails
 

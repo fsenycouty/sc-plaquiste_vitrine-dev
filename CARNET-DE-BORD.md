@@ -1,5 +1,80 @@
 # Carnet de bord — SC Plaquiste
 
+## 2026-12-06
+
+### Travail réalisé
+
+**Interface du site vitrine**
+
+- Rendu le site accessible depuis le mobile sur le réseau local pendant
+  `npm run dev` (WSL en réseau `mirrored`, port 3000 ouvert, `allowedDevOrigins`).
+- Ajouté un bouton de retour en haut de page, visible après un peu de défilement.
+- Corrigé l’arrivée des liens du menu sur les titres : `scroll-padding-top`
+  sous l’en-tête collant, et animation d’apparition terminée plus tôt sur mobile.
+- Réduit l’en-tête au défilement (logo, marges, menu) avec un fond translucide
+  flouté ; la hauteur perdue est compensée pour que la page ne saute pas.
+- Agrandi le texte du menu et ajouté un remplissage de couleur de gauche à
+  droite au survol.
+- Animé au survol les boutons, les cartes et les liens du pied de page (sauf la
+  section « À propos » et le formulaire), seulement sur les appareils avec souris.
+- Stylisé le sélecteur du formulaire (flèche, survol, options lisibles).
+- Agrandi le logo dans son cercle pour réduire les marges blanches de l’image.
+
+**Formulaire de contact**
+
+- Ajouté la route `POST /api/contact` : `contact.router` monté dans
+  `index.router`, validation par un schéma Zod et un middleware générique
+  (Joi retiré), limite de 5 envois par quart d’heure et par IP, champ piège
+  anti-robots, envoi de l’e-mail avec Resend (affiché dans la console tant
+  qu’aucune vraie clé n’est configurée).
+- Centralisé les erreurs de l’API en JSON et ajouté une réponse 404.
+- Relié le formulaire du site à l’API, avec les messages d’envoi, de
+  confirmation et d’erreur.
+- Comparé Nodemailer et Resend : Resend suffit, Nodemailer ne servirait qu’à
+  envoyer par le SMTP d’O2switch à la place.
+
+**Avis Google**
+
+- Ajouté la route `GET /api/reviews` (Google Places API New), sur le modèle de
+  peigne-et-blabla : 3 avis les plus récents, texte original, variables
+  `GOOGLE_API_KEY` et `PLACE_ID`.
+- Limité les appels à Google à un par jour : cache en mémoire et en base
+  (table `google_reviews_cache`, script `npm run db:create`), conservé après un
+  redémarrage. Les derniers avis connus restent affichés si Google ou la base
+  sont indisponibles.
+- Affiché la note globale, les avis et le lien vers Google Maps dans le
+  carrousel ; flèches du carrousel des avis fonctionnelles.
+- Vérifié l’affichage avec la vraie fiche (5,0 / 5, 6 avis) et le SQL sur un
+  PostgreSQL local.
+
+**Organisation du code**
+
+- Regroupé les types de l’API dans `api/src/@types/index.d.ts`.
+- Créé `shared/types` pour les types échangés entre l’API et le front (alias
+  `@shared/*`), et vérifié le schéma Zod du contact contre ces types.
+
+**Hébergement**
+
+- Choisi l’offre mutualisée d’O2switch pour le site, l’API et le futur
+  dashboard (décision et contraintes notées dans le README).
+
+### Points d’attention
+
+- La clé Google Places est apparue en clair dans une session de travail : la
+  régénérer dans Google Cloud par précaution, et la restreindre à Places API
+  (New) et à l’adresse IP du serveur.
+
+### À poursuivre
+
+- Renseigner `DATABASE_URL` (Neon) dans `api/.env`, puis lancer
+  `npm run db:create`.
+- Configurer Resend : clé API, domaine vérifié et `MAIL_FROM`.
+- Brancher les flèches des carrousels Services et Réalisations, et masquer les
+  flèches quand toutes les cartes sont visibles.
+- Ajouter les photos de chantier dans la section Réalisations.
+- Rédiger les mentions légales et la politique de confidentialité (le
+  formulaire collecte des données personnelles).
+
 ## 2026-10-20
 
 ### Travail réalisé
