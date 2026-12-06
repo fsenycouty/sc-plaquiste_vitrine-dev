@@ -15,9 +15,6 @@ import { config } from '../config.js';
 /** Durée de validité des avis enregistrés : 24 heures, soit un appel à Google par jour au plus. */
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
-/** Nombre d'avis affichés : les plus récents parmi les 5 renvoyés par Google. */
-const MAX_REVIEWS = 3;
-
 /** Copie en mémoire des avis, pour ne pas interroger la base à chaque visite. */
 let cache: { data: ReviewsSummary; fetchedAt: number } | null = null;
 
@@ -52,8 +49,9 @@ async function storeReviews(data: ReviewsSummary, fetchedAt: number) {
 }
 
 /**
- * Convertit la réponse Google dans le format renvoyé au site : ignore les avis sans texte,
- * trie du plus récent au plus ancien (Google les classe par pertinence) et garde les 3 premiers.
+ * Convertit la réponse Google dans le format renvoyé au site (avis avec ou sans commentaire).
+ * Ordre : avis commentés d'abord, puis du plus récent au plus ancien (Google les classe par pertinence).
+ * Tous les avis reçus sont gardés : Google n'en renvoie que 5 au plus.
  */
 export function toReviewsSummary(place: GooglePlace): ReviewsSummary {
   const reviews = (place.reviews ?? [])
@@ -68,9 +66,12 @@ export function toReviewsSummary(place: GooglePlace): ReviewsSummary {
       publishedAt: review.publishTime ?? null,
       reviewUrl: review.googleMapsUri ?? null,
     }))
-    .filter((review) => review.text.length > 0)
-    .sort((a, b) => Date.parse(b.publishedAt ?? '') - Date.parse(a.publishedAt ?? '') || 0)
-    .slice(0, MAX_REVIEWS);
+    .sort(
+      (a, b) =>
+        Number(b.text.length > 0) - Number(a.text.length > 0) ||
+        Date.parse(b.publishedAt ?? '') - Date.parse(a.publishedAt ?? '') ||
+        0,
+    );
 
   return {
     rating: place.rating ?? null,

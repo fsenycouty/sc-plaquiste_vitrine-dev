@@ -76,13 +76,15 @@ beforeEach(() => {
 });
 
 describe('GET /api/reviews', () => {
-  it('renvoie la note, le nombre d’avis et les avis avec texte', async () => {
+  it('renvoie la note, le nombre d’avis et tous les avis, même sans commentaire', async () => {
     const response = await fetch(`${baseUrl}/api/reviews`);
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.rating, 4.8);
     assert.equal(body.totalReviews, 12);
-    assert.equal(body.reviews.length, 1);
+    assert.equal(body.reviews.length, 2);
+    assert.equal(body.reviews[1].author, 'Sans texte');
+    assert.equal(body.reviews[1].text, '');
     assert.deepEqual(body.reviews[0], {
       author: 'Marie L.',
       authorUrl: 'https://www.google.com/maps/contrib/1',
@@ -95,7 +97,7 @@ describe('GET /api/reviews', () => {
     });
   });
 
-  it('garde les 3 avis les plus récents, avec le texte original du client', async () => {
+  it('garde tous les avis, du plus récent au plus ancien, avec le texte original du client', async () => {
     const review = (day: number) => ({
       rating: 5,
       publishTime: `2026-0${day}-01T10:00:00Z`,
@@ -105,7 +107,20 @@ describe('GET /api/reviews', () => {
     });
     googleResponse = () => Response.json({ ...googlePlace, reviews: [review(2), review(5), review(1), review(4), review(3)] });
     const body = await (await fetch(`${baseUrl}/api/reviews`)).json();
-    assert.deepEqual(body.reviews.map((r: { text: string }) => r.text), ['Avis 5', 'Avis 4', 'Avis 3']);
+    assert.deepEqual(body.reviews.map((r: { text: string }) => r.text), ['Avis 5', 'Avis 4', 'Avis 3', 'Avis 2', 'Avis 1']);
+  });
+
+  it('place les avis sans commentaire après les avis commentés', async () => {
+    googleResponse = () =>
+      Response.json({
+        ...googlePlace,
+        reviews: [
+          { rating: 5, publishTime: '2026-11-01T10:00:00Z', authorAttribution: { displayName: 'Récent sans texte' } },
+          { rating: 5, publishTime: '2026-01-01T10:00:00Z', text: { text: 'Ancien avec texte' }, authorAttribution: { displayName: 'Ancien' } },
+        ],
+      });
+    const body = await (await fetch(`${baseUrl}/api/reviews`)).json();
+    assert.deepEqual(body.reviews.map((r: { author: string }) => r.author), ['Ancien', 'Récent sans texte']);
   });
 
   it('met les avis en cache pour ne pas rappeler Google à chaque visite', async () => {

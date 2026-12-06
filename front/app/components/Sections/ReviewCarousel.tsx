@@ -86,7 +86,8 @@ export default function ReviewCarousel() {
         {reviews.map((review) => (
           <article key={`${review.author}-${review.publishedAt}`} className={styles["google-review-card"]}>
             <Stars rating={review.rating} />
-            <p className={styles["google-review-text"]}>{review.text}</p>
+            {/* Certains clients ne laissent qu'une note, sans commentaire. */}
+            {review.text && <p className={styles["google-review-text"]}>{review.text}</p>}
             <footer className={styles["google-review-footer"]}>
               {review.authorPhotoUrl && (
                 <Image
