@@ -5,6 +5,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import { router as apiRouter } from "./routes/index.router.js";
 
 const app = express();
 
@@ -18,5 +19,7 @@ app.use(cors({ origin: corsOrigin }));
 
 // Lecture des corps JSON envoyés par le site et le futur dashboard.
 app.use(express.json());
+
+app.use("/api", apiRouter);
 
 export { app };
