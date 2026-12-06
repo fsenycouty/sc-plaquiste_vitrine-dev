@@ -1,0 +1,74 @@
+# Démo du site sur Render (offres gratuites), pour montrer l'avancement à l'artisan.
+# La production reste prévue chez O2switch (voir README).
+#
+# Mise en place : Render → New → Blueprint → choisir ce dépôt.
+# Render demande ensuite les variables marquées `sync: false` (valeurs à coller dans
+# Render, jamais dans ce fichier). Voir « Démo sur Render » dans le README.
+
+services:
+  # API Express. S'endort après 15 min sans visite (réveil en 30 à 60 s).
+  - type: web
+    name: sc-plaquiste-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: api
+    buildCommand: npm ci && npm run build
+    # Crée les tables puis recharge la liste des réalisations à chaque démarrage
+    # (scripts rejouables), avant de lancer l'API.
+    startCommand: >-
+      node dist/database/run-sql.js data/create_tables.sql &&
+      node dist/database/run-sql.js data/seed_projects.sql &&
+      npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Démo : sans Resend, les demandes de contact sont écrites dans les journaux
+      # de Render au lieu d'être envoyées (le mode production exige Resend).
+      - key: NODE_ENV
+        value: development
+      # Render place un proxy devant l'API : IP du visiteur lue dans X-Forwarded-For.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sc-plaquiste-db
+          property: connectionString
+      # Adresse du site Render, ex. https://sc-plaquiste-site.onrender.com
+      - key: CORS_ORIGIN
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: PLACE_ID
+        sync: false
+
+  # Site statique (export Next.js).
+  - type: web
+    name: sc-plaquiste-site
+    runtime: static
+    rootDir: front
+    buildCommand: npm ci && npm run build
+    staticPublishPath: out
+    # Démo : ne pas apparaître dans les résultats de recherche.
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Adresse de l'API Render, ex. https://sc-plaquiste-api.onrender.com
+      # Lue au build : relancer un déploiement du site après l'avoir modifiée.
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      # Nom du compte Cloudinary (public : il apparaît dans l'adresse des images).
+      - key: NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
+        value: y0c4asbi
+
+databases:
+  # PostgreSQL gratuit : expire 30 jours après sa création.
+  - name: sc-plaquiste-db
+    plan: free
+    region: frankfurt
+    databaseName: sc_plaquiste

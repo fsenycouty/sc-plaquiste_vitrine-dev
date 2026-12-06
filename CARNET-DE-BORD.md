@@ -66,8 +66,15 @@
 
 - Ajouté 6 photos avant/après temporaires sur Cloudinary : 3 sur les cartes
   Cloisons, Faux plafonds et Jointoiement (identifiants dans le code), 3 dans
-  les Réalisations (base). Les montages sont affichés en entier sur fond sombre
-  (`c_pad`) au lieu d'être recadrés.
+  les Réalisations (base). Les photos sont recadrées pour remplir les cartes :
+  les montages en hauteur n'y montrent qu'une partie (préférer des montages
+  côte à côte ou des photos simples).
+
+**Démo**
+
+- Préparé `render.yaml` pour une démo sur Render (site statique, API et
+  PostgreSQL gratuits) afin de montrer l'avancement à l'artisan ; procédure
+  dans le README.
 
 **Organisation du code**
 

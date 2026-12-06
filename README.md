@@ -86,6 +86,35 @@ utilisateurs, traitement d'images côté serveur, temps réel, Docker).
   une pause est plus lente.
 - Tâches planifiées éventuelles : tâches Cron du cPanel, pas de processus permanent.
 
+## Démo sur Render
+
+Version de démonstration pour montrer l'avancement à l'artisan, décrite dans
+`render.yaml` (offres gratuites). Elle ne remplace pas la production chez O2switch.
+
+1. Pousser le code sur GitHub (Render déploie la branche `main`).
+2. Render → **New → Blueprint** → choisir ce dépôt : Render crée l'API
+   (`sc-plaquiste-api`), le site (`sc-plaquiste-site`) et la base PostgreSQL.
+3. Renseigner les variables demandées :
+   - API : `CORS_ORIGIN` = adresse du site (ex. `https://sc-plaquiste-site.onrender.com`),
+     `GOOGLE_API_KEY`, `PLACE_ID` ;
+   - site : `NEXT_PUBLIC_API_URL` = adresse de l'API (ex. `https://sc-plaquiste-api.onrender.com`).
+4. Les adresses définitives s'affichent après la création : si elles diffèrent,
+   corriger les deux variables puis relancer un déploiement du site (« Manual Deploy »),
+   car `NEXT_PUBLIC_API_URL` est lue au build.
+
+À savoir :
+
+- L'API gratuite s'endort après 15 minutes sans visite : les avis et les
+  réalisations mettent 30 à 60 secondes à apparaître au réveil.
+- Les tables sont créées et la liste des réalisations rechargée à chaque démarrage
+  de l'API (`data/create_tables.sql`, `data/seed_projects.sql`).
+- Le formulaire n'envoie pas d'e-mail (pas de Resend) : les demandes sont écrites
+  dans les journaux de l'API sur Render.
+- La clé Google ne doit pas être restreinte à une adresse IP (celles de Render
+  varient) ; garder la restriction à « Places API (New) ».
+- Le site envoie `X-Robots-Tag: noindex` : il n'apparaît pas dans les moteurs de recherche.
+- La base PostgreSQL gratuite expire 30 jours après sa création.
+
 ## Configuration des e-mails
 
 Resend est le **service d'envoi**. L'artisan reçoit les demandes sur son adresse
