@@ -191,6 +191,32 @@
   font-weight: 700;
 }
 
+.form-confirmation:empty {
+  display: none;
+}
+
+.form-confirmation--error {
+  padding: 0.7em 0.9em;
+  border-left: 4px solid var(--color-red-text);
+  border-radius: var(--radius-field);
+  background: rgb(200 16 46 / 18%);
+}
+
+/* Champ piège anti-robots : retiré de l'affichage sans display:none (que certains robots détectent). */
+.form-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+  transform: none;
+}
+
 @media (min-width: 540px) {
   .contact__details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
