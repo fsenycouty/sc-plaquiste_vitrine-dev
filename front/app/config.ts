@@ -14,6 +14,20 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3
 export const CLOUDINARY_CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ?? ""
 
 /**
+ * Environnement du site : "prod", "preprod", "demo" (Render) ou "development".
+ * Seule la production est proposée aux moteurs de recherche.
+ */
+export const SITE_ENV = process.env.NEXT_PUBLIC_SITE_ENV ?? "development"
+export const IS_INDEXABLE = SITE_ENV === "prod"
+
+/**
+ * Adresse de l'API pendant le build, si elle diffère de l'adresse publique : sur les VPS,
+ * le site est construit sur le serveur et lit l'API par 127.0.0.1. Variable serveur (pas de
+ * NEXT_PUBLIC_) : elle n'est lue que par les composants serveur et n'entre pas dans le bundle.
+ */
+const API_BUILD_URL = process.env.API_BUILD_URL
+
+/**
  * Construit l'URL d'une route de l'API, ex. `apiUrl("/api/reviews")`.
  *
  * En développement, l'API pointe vers `localhost` : on la remplace par l'adresse utilisée
@@ -41,4 +55,9 @@ export function cloudinaryShareImageUrl(publicId: string): string {
 export function cloudinaryImageUrl(publicId: string, width: number): string {
   const transformation = `c_fill,ar_4:3,g_auto,f_auto,q_auto,w_${width}`
   return `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/${transformation}/${publicId}`
+}
+
+/** URL d'une route de l'API à lire pendant le build (composants serveur uniquement). */
+export function buildApiUrl(path: string): string {
+  return API_BUILD_URL ? new URL(path, API_BUILD_URL).toString() : apiUrl(path)
 }

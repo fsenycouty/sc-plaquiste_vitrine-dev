@@ -6,14 +6,14 @@
  * charge alors ses données dans le navigateur, comme avant.
  * À n'utiliser que dans un composant serveur (pas de "use client").
  */
-import { apiUrl } from "../config"
+import { buildApiUrl } from "../config"
 
 /** Temps laissé à l'API pour répondre : sur Render gratuit, son réveil prend jusqu'à une minute. */
 const BUILD_TIMEOUT_MS = 90_000
 
 /** Renvoie les données de `path` (ex. "/api/services"), ou null si l'API est injoignable. */
 export async function fetchAtBuild<T>(path: string): Promise<T | null> {
-  const url = apiUrl(path)
+  const url = buildApiUrl(path)
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(BUILD_TIMEOUT_MS) })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)

@@ -1,5 +1,5 @@
 # Démo du site sur Render (offres gratuites), pour montrer l'avancement à l'artisan.
-# La production reste prévue chez O2switch (voir README).
+# Prod et préprod : deux VPS OVH (compose.yaml, voir README).
 #
 # Mise en place : Render → New → Blueprint → choisir ce dépôt.
 # Render demande ensuite les variables marquées `sync: false` (valeurs à coller dans
@@ -23,8 +23,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
-      # Démo : sans Resend, les demandes de contact sont écrites dans les journaux
-      # de Render au lieu d'être envoyées (le mode production exige Resend).
+      # Démo : sans Brevo, les demandes de contact sont écrites dans les journaux
+      # de Render au lieu d'être envoyées (le mode production exige Brevo).
       - key: NODE_ENV
         value: development
       # Render place un proxy devant l'API : IP du visiteur lue dans X-Forwarded-For.
@@ -67,6 +67,9 @@ services:
       # Nom du compte Cloudinary (public : il apparaît dans l'adresse des images).
       - key: NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
         value: y0c4asbi
+      # Démo : robots.txt et balise meta interdisent l'indexation.
+      - key: NEXT_PUBLIC_SITE_ENV
+        value: demo
 
 databases:
   # PostgreSQL gratuit : expire 30 jours après sa création.

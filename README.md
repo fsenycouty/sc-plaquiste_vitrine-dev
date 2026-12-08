@@ -26,7 +26,7 @@ prévoit un dashboard privé, conçu comme une **PWA installable sur mobile**.
 ### Site vitrine — en cours
 
 - Maquette approuvée (`_docs/conception/ui/`) intégrée : sections, menu, animations.
-- Formulaire de contact relié à l'API (validation Zod, envoi par Resend).
+- Formulaire de contact relié à l'API (validation Zod, envoi par Brevo).
 - Avis Google affichés depuis l'API, avec un appel à Google par jour au plus.
 - Prestations et réalisations chargées depuis l'API, photos hébergées sur Cloudinary
   (photos temporaires en attendant les vraies photos de chantier).
@@ -52,14 +52,14 @@ native séparée n'est pas dans le périmètre actuel.
 
 - **Front** : Next.js, React et TypeScript, avec export statique.
 - **API** : Node.js, Express et TypeScript.
-- **Base de données** : PostgreSQL, hébergé chez O2switch en production et en
-  local (Docker) pour le développement.
+- **Base de données** : PostgreSQL, dans un conteneur Docker sur chaque VPS et
+  en local (Docker) pour le développement.
 - **Photos** : Cloudinary ; l'ajout initial des photos à la galerie est manuel.
-- **E-mails** : Resend pour envoyer les demandes du formulaire à
-  `scplaquiste64@gmail.com`.
+- **E-mails** : Brevo (service français, API d'envoi transactionnel) pour envoyer
+  les demandes du formulaire à `scplaquiste64@gmail.com`.
 - **Avis** : Google Places API (New), sous réserve de configurer et protéger la
   clé selon son usage côté serveur ou navigateur.
-- **Hébergement** : O2switch, offre mutualisée (voir ci-dessous).
+- **Hébergement** : deux VPS OVH, un pour la production et un pour la préproduction (voir ci-dessous).
 
 ## Référencement : données de l'API écrites au build
 
@@ -78,41 +78,96 @@ galeries chargent alors leurs données dans le navigateur. Une modification fait
 depuis le dashboard est donc visible tout de suite par les visiteurs, et par
 Google après le build suivant (à relancer après les changements importants).
 
-## Hébergement : O2switch mutualisé
+## Hébergement : deux VPS OVH (prod et préprod)
 
-**Décision** : le site, l'API et le futur dashboard sont hébergés sur l'offre
-**mutualisée** d'O2switch, et non sur un VPS.
+**Décision** : le site, l'API et la base tournent dans Docker sur deux VPS OVH
+identiques. Seul le fichier `.env` de chaque VPS change.
 
-- **Site vitrine et dashboard PWA** : fichiers statiques (`front/out/`) servis
-  par Apache, en HTTPS avec le certificat gratuit AutoSSL (obligatoire pour la PWA).
-- **API Express** : application Node.js lancée par « Setup Node.js App »
-  (Phusion Passenger) dans le cPanel, sur un sous-domaine (`api.sondomaine.fr`).
-- **Base de données** : PostgreSQL d'O2switch, créé depuis le cPanel (« Bases de
-  données PostgreSQL ») et utilisé par l'API sur le même serveur. Neon a été
-  écarté : un service externe de moins, et la base est au plus près de l'API.
+| Environnement | Branche Git | Adresse (exemple)        | Accès                              |
+| ------------- | ----------- | ------------------------ | ---------------------------------- |
+| Production    | `main`      | `https://sondomaine.fr`         | public, indexé par Google          |
+| Préproduction | `develop`   | `https://preprod.sondomaine.fr` | mot de passe, exclu de Google      |
 
-**Pourquoi le mutualisé suffit** : un site vitrine à faible trafic et un dashboard
-utilisé par une seule personne (l'artisan). L'hébergeur gère le système, la
-sécurité, les sauvegardes, le HTTPS et les e-mails ; il n'y a aucun serveur à
-administrer. Un VPS ne serait utile qu'en cas de besoins lourds (nombreux
-utilisateurs, traitement d'images côté serveur, temps réel, Docker).
+On valide une modification en préprod (branche `develop`), puis on la fusionne
+dans `main` pour la mettre en production.
 
-**Contraintes à respecter** :
+**Sur chaque VPS** (`compose.yaml`) :
 
-- Envoyer les photos du dashboard **directement à Cloudinary** depuis le
-  navigateur (envoi signé par l'API), sans les faire transiter par l'API.
-- Activer `trust proxy` (`TRUST_PROXY=1`) : Apache est placé devant Node, et
-  sans ce réglage la limite d'envois par IP et les cookies sécurisés ne
-  fonctionnent pas.
-- Ne rien garder d'important en mémoire : Passenger peut arrêter l'API
-  inactive (d'où le cache des avis Google en base). La première requête après
-  une pause est plus lente.
-- Tâches planifiées éventuelles : tâches Cron du cPanel, pas de processus permanent.
+- `db` : PostgreSQL 17, données dans un volume Docker, jamais exposé sur Internet.
+- `api` : l'API Express (`api/Dockerfile`). Au démarrage, elle crée les tables
+  manquantes. Elle n'est joignable que depuis le serveur (`127.0.0.1:4000`).
+- `web` : Caddy (`front/Dockerfile`) sert l'export statique du site, transmet
+  `/api/*` à l'API et gère le HTTPS (certificats Let's Encrypt automatiques).
+  Le site et l'API partagent donc la même adresse : pas de sous-domaine `api.`.
+
+Le site est construit sur le VPS **après** le démarrage de l'API : le build lit
+l'API par `127.0.0.1:4000` et écrit les prestations, réalisations et avis dans
+le HTML (référencement). Chaque déploiement relance ce build.
+
+Différences de la préprod (`DEPLOY_ENV=preprod`, voir `deploy/caddy/env/`) :
+mot de passe demandé par le navigateur, en-tête `X-Robots-Tag: noindex`,
+`robots.txt` qui interdit tout et balise `<meta name="robots" content="noindex">`.
+Seul `NEXT_PUBLIC_SITE_ENV=prod` rend le site indexable. Les demandes de contact
+de la préprod partent par Brevo vers l'adresse du développeur (`MAIL_TO`).
+
+### Préparer un VPS (une fois par serveur)
+
+1. Commander le VPS (Debian ou Ubuntu), se connecter en SSH avec une clé, créer
+   un utilisateur `deploy` et désactiver la connexion SSH par mot de passe.
+2. Pare-feu : n'ouvrir que les ports 22, 80 et 443 (`ufw allow OpenSSH`,
+   `ufw allow 80,443/tcp`, `ufw allow 443/udp`, `ufw enable`).
+3. Installer Docker (dépôt officiel de Docker) et ajouter `deploy` au groupe `docker`.
+4. DNS chez le registraire : enregistrement `A` du domaine (et de `www` en prod)
+   vers l'IP du VPS de prod ; `preprod` vers l'IP du VPS de préprod.
+5. Cloner le dépôt et choisir la branche :
+
+   ```bash
+   git clone <url-du-depot> sc-plaquiste
+   ```
+
+   ```bash
+   cd sc-plaquiste && git switch develop
+   ```
+
+   (`develop` en préprod ; rester sur `main` en prod.)
+6. Créer `.env` à partir du modèle, puis le compléter :
+
+   ```bash
+   cp deploy/prod.env.example .env
+   ```
+
+   (`deploy/preprod.env.example` en préprod.) Mot de passe PostgreSQL :
+   `openssl rand -hex 24`. Empreinte du mot de passe de préprod : commande
+   indiquée dans le modèle.
+7. Premier déploiement, avec chargement des prestations et réalisations :
+
+   ```bash
+   deploy/deploy.sh --seed
+   ```
+
+8. Prod uniquement : sauvegarde quotidienne de la base (ligne `crontab`
+   indiquée dans `deploy/backup.sh`) ; copier régulièrement `backups/` hors du VPS.
+9. Google Cloud : restreindre la clé Places aux IP des deux VPS.
+
+### Mettre à jour
+
+```bash
+deploy/deploy.sh
+```
+
+Le script récupère la branche du VPS (`git pull`), reconstruit l'API, puis le
+site. Ajouter `--seed` après une modification de `api/data/seed_*.sql` (les
+listes en base sont remplacées). Commandes utiles : `docker compose ps`,
+`docker compose logs -f api`.
+
+Tester toute la pile en local : copier `deploy/preprod.env.example` en `.env`,
+mettre `SITE_DOMAIN=localhost` (certificat local de Caddy), puis lancer
+`deploy/deploy.sh --seed` (ports 80 et 443 libres nécessaires).
 
 ## Démo sur Render
 
 Version de démonstration pour montrer l'avancement à l'artisan, décrite dans
-`render.yaml` (offres gratuites). Elle ne remplace pas la production chez O2switch.
+`render.yaml` (offres gratuites). Elle ne remplace ni la préprod ni la production.
 
 1. Pousser le code sur GitHub (Render déploie la branche `main`).
 2. Render → **New → Blueprint** → choisir ce dépôt : Render crée l'API
@@ -132,43 +187,55 @@ Version de démonstration pour montrer l'avancement à l'artisan, décrite dans
 - Les tables sont créées et les prestations et réalisations rechargées à chaque
   démarrage de l'API (`data/create_tables.sql`, `data/seed_services.sql`,
   `data/seed_projects.sql`).
-- Le formulaire n'envoie pas d'e-mail (pas de Resend) : les demandes sont écrites
+- Le formulaire n'envoie pas d'e-mail (pas de Brevo) : les demandes sont écrites
   dans les journaux de l'API sur Render.
 - La clé Google ne doit pas être restreinte à une adresse IP (celles de Render
   varient) ; garder la restriction à « Places API (New) ».
-- Le site envoie `X-Robots-Tag: noindex` : il n'apparaît pas dans les moteurs de recherche.
+- Le site envoie `X-Robots-Tag: noindex` et `NEXT_PUBLIC_SITE_ENV=demo` : il n'apparaît pas dans les moteurs de recherche.
 - La base PostgreSQL gratuite expire 30 jours après sa création.
 - Le site lit l'API pendant son build : un nouveau déploiement du site (« Manual
   Deploy ») met à jour le HTML vu par Google après une modification des données.
 
 ## Configuration des e-mails
 
-Resend est le **service d'envoi**. L'artisan reçoit les demandes sur son adresse
-Gmail `scplaquiste64@gmail.com`.
+Brevo est le **service d'envoi** (société française, données hébergées dans l'UE,
+offre gratuite de 300 e-mails par jour). L'API l'appelle directement
+(`POST https://api.brevo.com/v3/smtp/email`), sans SDK. L'artisan reçoit les
+demandes sur son adresse Gmail `scplaquiste64@gmail.com` ; « Répondre » écrit
+directement au visiteur.
 
 Dans la configuration de l'API :
 
 ```dotenv
-RESEND_API_KEY=re_xxxxxxxxxxxx
-MAIL_FROM=site@envoi.votre-domaine.fr
+BREVO_API_KEY=xkeysib-xxxxxxxxxxxx
+MAIL_FROM=site@votre-domaine.fr
+MAIL_FROM_NAME=Site SC Plaquiste
 MAIL_TO=scplaquiste64@gmail.com
 ```
 
-`MAIL_FROM` doit utiliser un domaine ou sous-domaine vérifié dans Resend et
-configuré avec les enregistrements DNS demandés par le service. L'adresse Gmail
-est le destinataire ; elle ne doit pas être utilisée comme expéditeur sauf si
-son domaine est vérifié dans Resend. Les vraies clés et valeurs d'environnement
-restent dans des fichiers ignorés par Git.
+Mise en place dans Brevo :
+
+1. Créer une clé API : **SMTP & API → Clés API**.
+2. Authentifier le domaine d'envoi : **Expéditeurs, domaines et IP dédiées →
+   Domaines**, puis ajouter chez le registraire les enregistrements DNS donnés
+   (code Brevo, DKIM, DMARC).
+3. Déclarer l'expéditeur `MAIL_FROM` sur ce domaine.
+
+L'adresse Gmail est le destinataire ; elle ne doit pas servir d'expéditeur
+(Gmail refuse les e-mails envoyés en son nom par un service tiers). Sans
+`BREVO_API_KEY` hors production, l'e-mail est affiché dans la console ; en
+production, l'API refuse de démarrer sans `BREVO_API_KEY`, `MAIL_FROM` et
+`MAIL_TO`. Les vraies clés restent dans des fichiers ignorés par Git.
 
 ## Prérequis
 
 - Node.js en version LTS et npm.
-- PostgreSQL : une base locale pour le développement (par exemple dans Docker)
-  et une base PostgreSQL créée dans le cPanel d'O2switch pour la production.
+- PostgreSQL : une base locale pour le développement (par exemple dans Docker) ;
+  sur les VPS, la base est créée par `compose.yaml`.
 - Compte Cloudinary pour les photos.
-- Compte Resend et domaine vérifié pour l'envoi des e-mails.
+- Compte Brevo et domaine authentifié pour l'envoi des e-mails.
 - Projet Google Cloud avec Places API (New).
-- Accès à l'hébergement O2switch pour la mise en production.
+- Deux VPS OVH avec Docker, et un nom de domaine (DNS modifiables).
 
 ## Démarrage
 
@@ -215,5 +282,5 @@ puis lancer `npm run db:seed` (remplace les deux listes). La photo de la section
 `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` dans `front/.env.local`. Le dashboard
 remplacera cette étape manuelle.
 
-En production, `npm run build` compile l'API dans `dist/` et `npm start` démarre
-`dist/server.js`.
+Hors Docker, `npm run build` compile l'API dans `dist/` et `npm start` démarre
+`dist/server.js`. Sur les VPS, tout passe par `deploy/deploy.sh`.

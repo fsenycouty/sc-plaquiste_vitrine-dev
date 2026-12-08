@@ -1,0 +1,12 @@
+# Contexte des images Docker (racine du dépôt) : sources seulement, jamais de secrets.
+**/node_modules
+**/.next
+**/out
+**/dist
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+.git
+_docs
+backups
+*.md

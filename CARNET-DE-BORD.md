@@ -1,5 +1,54 @@
 # Carnet de bord — SC Plaquiste
 
+## 2026-12-08
+
+### Travail réalisé
+
+**Hébergement : deux VPS OVH**
+
+- Abandonné O2switch : la prod et la préprod tournent chacune sur un VPS OVH,
+  avec Docker (`compose.yaml` : PostgreSQL, API, Caddy). Gardé l'API Express :
+  elle servira aussi le futur dashboard, et le site reste statique.
+- Ajouté `api/Dockerfile` (crée les tables au démarrage) et `front/Dockerfile`
+  (build du site puis Caddy). Caddy sert le site, transmet `/api/*` à l'API et
+  gère le HTTPS ; le site et l'API partagent la même adresse.
+- Le build du site lit l'API du serveur (`API_BUILD_URL`, 127.0.0.1) : les
+  données restent écrites dans le HTML, sans dépendre du DNS.
+- Préprod : mot de passe (Caddy), `noindex` (en-tête, balise meta et
+  `robots.txt`) ; seul `NEXT_PUBLIC_SITE_ENV=prod` est indexable (démo Render :
+  `demo`).
+- Ajouté `deploy/deploy.sh` (mise à jour, `--seed` pour les listes),
+  `deploy/backup.sh` (sauvegarde quotidienne, 14 jours) et les modèles
+  `deploy/prod.env.example` et `deploy/preprod.env.example`.
+- Pages légales : hébergeur OVH SAS à la place d'O2switch.
+- Testé la pile en local (préprod sur `localhost`) : mot de passe demandé,
+  données dans le HTML, `/api` via Caddy, page 404 ; configuration Caddy de la
+  prod validée.
+- Supprimé les fichiers `Zone.Identifier` de Windows dans `.git` (références
+  invalides signalées par Git).
+
+- Remplacé Resend par **Brevo** pour l’envoi des demandes de contact : appel
+  direct de l’API d’envoi transactionnel avec `fetch` (dépendance `resend`
+  retirée), variables `BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME` et
+  `MAIL_TO`, délai de 10 s, réponse 503 avec un message utile si Brevo refuse
+  l’envoi ou ne répond pas.
+- Tests : envoi accepté (expéditeur, destinataire, « Répondre » vers le
+  visiteur), refus de Brevo et Brevo injoignable.
+- Politique de confidentialité mise à jour : Brevo (France) à la place de
+  Resend (États-Unis) ; seul Gmail reste concerné par un transfert hors UE.
+
+### À poursuivre
+
+- Créer le compte Brevo, authentifier le domaine d’envoi (DNS : code Brevo,
+  DKIM, DMARC) et renseigner `BREVO_API_KEY`, `MAIL_FROM` et `MAIL_TO`.
+- Commander les deux VPS OVH, choisir le nom de domaine, régler les DNS (domaine
+  et `www` vers la prod, `preprod` vers la préprod), puis suivre « Préparer un
+  VPS » dans le README.
+- Créer la branche `develop` (suivie par la préprod).
+- Restreindre la clé Google Places aux IP des deux VPS (après l’avoir régénérée).
+- Copier les sauvegardes de la base hors du VPS de prod (stockage OVH ou autre).
+- La mise en production chez O2switch notée le 6 décembre est remplacée par les VPS.
+
 ## 2026-12-06
 
 ### Travail réalisé
@@ -181,7 +230,6 @@
 - Remplacer les photos temporaires par les vraies photos de chantier (Public ID
   dans `data/seed_services.sql`, `data/seed_projects.sql` et `AboutSection.tsx`) et
   ajouter les photos des cartes Ratissage, Mur crépi intérieur et Isolation.
-- Configurer Resend : clé API, domaine vérifié et `MAIL_FROM`.
 - Choisir un médiateur de la consommation (obligatoire pour les clients
   particuliers) et le renseigner dans `business.ts` ; faire relire les pages
   légales par l’artisan (adresse publiée, durées de conservation).

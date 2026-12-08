@@ -35,8 +35,8 @@ export const BUSINESS = {
 
 /** Hébergeur du site et de l'API en production. */
 export const HOST = {
-  name: "O2switch",
-  address: "222-224 boulevard Gustave Flaubert, 63000 Clermont-Ferrand, France",
-  phone: "04 44 44 60 40",
-  url: "https://www.o2switch.fr",
+  name: "OVH SAS (OVHcloud)",
+  address: "2 rue Kellermann, 59100 Roubaix, France",
+  phone: "1007",
+  url: "https://www.ovhcloud.com",
 }

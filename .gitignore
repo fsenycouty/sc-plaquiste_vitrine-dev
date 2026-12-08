@@ -16,3 +16,6 @@ next-env.d.ts
 # Système / éditeur
 .DS_Store
 .vscode/
+
+# Sauvegardes de la base (VPS)
+backups/

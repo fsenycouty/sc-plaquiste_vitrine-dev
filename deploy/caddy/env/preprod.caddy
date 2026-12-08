@@ -1,0 +1,7 @@
+# Préproduction : protégée par mot de passe et exclue des moteurs de recherche.
+(env_settings) {
+	header X-Robots-Tag "noindex, nofollow"
+	basic_auth {
+		{$PREPROD_USER} {$PREPROD_PASSWORD_HASH}
+	}
+}

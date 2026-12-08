@@ -8,7 +8,7 @@ import BackToTop from './components/BackToTop/BackToTop';
 import Footer from './components/Footer/Footer';
 import Header from './components/Header/Header';
 import { ABOUT_PHOTO_ID } from './components/Sections/AboutSection';
-import { cloudinaryShareImageUrl, SITE_URL } from './config';
+import { cloudinaryShareImageUrl, IS_INDEXABLE, SITE_URL } from './config';
 import './globals.css';
 
 // Police téléchargée au build et servie par le site : aucun appel à Google Fonts
@@ -48,6 +48,8 @@ export const metadata: Metadata = {
     ],
   },
   twitter: { card: 'summary_large_image' },
+  // Préprod et démo : pages exclues des moteurs de recherche.
+  robots: IS_INDEXABLE ? undefined : { index: false, follow: false },
 };
 
 export default function RootLayout({

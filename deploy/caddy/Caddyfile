@@ -1,0 +1,38 @@
+# Serveur web de chaque VPS (prod et préprod) : HTTPS automatique (Let's Encrypt),
+# fichiers du site dans /srv et /api/* transmis à l'API.
+# Les réglages propres à l'environnement sont dans env/prod.caddy ou env/preprod.caddy (choisi par DEPLOY_ENV).
+{
+	email {$ACME_EMAIL}
+}
+
+import /etc/caddy/env/{$DEPLOY_ENV}.caddy
+
+{$SITE_DOMAIN} {
+	import env_settings
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+
+	handle {
+		root * /srv
+		# Fichiers de Next dont le nom change à chaque build : cache long dans le navigateur.
+		header /_next/static/* Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle_errors 404 {
+		root * /srv
+		rewrite * /404.html
+		file_server
+	}
+}

@@ -1,0 +1,83 @@
+# Déploiement sur un VPS (prod ou préprod) : base PostgreSQL, API Express et serveur web Caddy.
+# Les deux VPS utilisent ce même fichier ; seul le fichier .env (à côté de celui-ci) change.
+# Modèles : deploy/prod.env.example et deploy/preprod.env.example. Déploiement : deploy/deploy.sh.
+name: sc-plaquiste
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sc_plaquiste
+      POSTGRES_USER: sc_plaquiste
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquante dans .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sc_plaquiste -d sc_plaquiste"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Préprod comme prod : mêmes règles (Brevo obligatoire), seules les valeurs changent.
+      NODE_ENV: production
+      PORT: 4000
+      CORS_ORIGIN: https://${SITE_DOMAIN:?SITE_DOMAIN manquante dans .env}
+      # Caddy est placé devant l'API : IP du visiteur lue dans X-Forwarded-For.
+      TRUST_PROXY: 1
+      DATABASE_URL: postgresql://sc_plaquiste:${POSTGRES_PASSWORD}@db:5432/sc_plaquiste
+      BREVO_API_KEY: ${BREVO_API_KEY:?BREVO_API_KEY manquante dans .env}
+      MAIL_FROM: ${MAIL_FROM:?MAIL_FROM manquante dans .env}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Site SC Plaquiste}
+      MAIL_TO: ${MAIL_TO:?MAIL_TO manquante dans .env}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      PLACE_ID: ${PLACE_ID:-}
+    # Joignable seulement depuis le serveur : sert au build du site (données écrites dans le HTML).
+    ports:
+      - "127.0.0.1:4000:4000"
+
+  web:
+    build:
+      context: .
+      dockerfile: front/Dockerfile
+      # Le build lit l'API par 127.0.0.1:4000 (réseau du serveur).
+      network: host
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
+        NEXT_PUBLIC_API_URL: https://${SITE_DOMAIN}
+        NEXT_PUBLIC_SITE_ENV: ${DEPLOY_ENV:?DEPLOY_ENV manquante dans .env}
+        NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:?CLOUDINARY_CLOUD_NAME manquante dans .env}
+        API_BUILD_URL: http://127.0.0.1:4000
+        BUILD_ID: ${BUILD_ID:-manuel}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      DEPLOY_ENV: ${DEPLOY_ENV}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquante dans .env}
+      PREPROD_USER: ${PREPROD_USER:-}
+      PREPROD_PASSWORD_HASH: ${PREPROD_PASSWORD_HASH:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Certificats HTTPS : gardés entre les redémarrages (limites de Let's Encrypt).
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

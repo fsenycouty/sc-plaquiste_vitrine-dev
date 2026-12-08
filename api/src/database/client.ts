@@ -1,6 +1,6 @@
 /**
  * Connexion à PostgreSQL partagée par les datamappers.
- * Développement : base locale (Docker) ; production : base PostgreSQL d'O2switch.
+ * Développement : base locale (Docker) ; prod et préprod : conteneur PostgreSQL de chaque VPS (compose.yaml).
  *
  * Sans DATABASE_URL réelle (développement sans base, tests), `pool` vaut null :
  * les datamappers ne lisent ni n'écrivent rien et l'API fonctionne sans base.

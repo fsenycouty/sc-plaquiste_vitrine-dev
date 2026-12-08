@@ -1,0 +1,8 @@
+# Production : site public et indexé.
+(env_settings) {
+}
+
+# www.domaine → domaine (une seule adresse pour Google).
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
