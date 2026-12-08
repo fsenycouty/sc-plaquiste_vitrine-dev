@@ -1,8 +1,8 @@
 /**
- * Tests de la route POST /api/contact (sans clé Resend : aucun e-mail n'est envoyé).
+ * Tests de la route POST /api/contact (sans clé Brevo : aucun e-mail réel n'est envoyé).
  * Couvre la chaîne index.router → contact.router → validation Zod → contrôleur.
  */
-import { after, before, describe, it, mock } from 'node:test';
+import { after, afterEach, before, beforeEach, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -11,7 +11,7 @@ process.env.NODE_ENV = 'test';
 process.env.CORS_ORIGIN = 'http://localhost:3000';
 // Jamais de vraie base pendant les tests (dotenv ne remplace pas une variable déjà définie).
 process.env.DATABASE_URL = '';
-process.env.RESEND_API_KEY = '';
+process.env.BREVO_API_KEY = '';
 
 const { app } = await import('../src/app.js');
 const { buildContactEmail } = await import('../src/services/mail.service.js');
@@ -93,28 +93,61 @@ describe('POST /api/contact', () => {
   });
 });
 
-describe('Envoi par Resend', () => {
-  it('répond 503 avec un message utile quand Resend refuse l’envoi', async () => {
-    config.mail = { resendApiKey: 're_test', from: 'site@example.com', to: 'artisan@example.com' };
-    // Seuls les appels à Resend sont simulés ; les appels au serveur de test passent.
-    const realFetch = globalThis.fetch;
+describe('Envoi par Brevo', () => {
+  const mailConfig = { brevoApiKey: 'xkeysib-test', from: 'site@example.com', fromName: 'Site SC Plaquiste', to: 'artisan@example.com' };
+  const realFetch = globalThis.fetch;
+
+  /** Simule uniquement les appels à Brevo ; les appels au serveur de test passent. */
+  function mockBrevo(handler: (init?: RequestInit) => Promise<Response>) {
     mock.method(globalThis, 'fetch', (input: string | URL | Request, init?: RequestInit) =>
-      String(input).includes('resend.com')
-        ? Promise.resolve(Response.json({ name: 'validation_error', message: 'Domaine non vérifié' }, { status: 422 }))
-        : realFetch(input, init),
+      String(input).startsWith('https://api.brevo.com/') ? handler(init) : realFetch(input, init),
     );
+  }
+
+  beforeEach(() => {
+    config.mail = { ...mailConfig };
+  });
+
+  afterEach(() => {
+    mock.restoreAll();
+    config.mail = null;
+  });
+
+  it('envoie la demande à l’artisan, avec « Répondre » vers le visiteur', async () => {
+    let sent: { headers: Record<string, string>; body: Record<string, unknown> } | undefined;
+    mockBrevo(async (init) => {
+      sent = { headers: init?.headers as Record<string, string>, body: JSON.parse(String(init?.body)) };
+      return Response.json({ messageId: '<test@brevo>' }, { status: 201 });
+    });
+
+    const response = await postContact(validRequest);
+    assert.equal(response.status, 201);
+    assert.equal(sent?.headers['api-key'], 'xkeysib-test');
+    assert.deepEqual(sent?.body.sender, { email: 'site@example.com', name: 'Site SC Plaquiste' });
+    assert.deepEqual(sent?.body.to, [{ email: 'artisan@example.com' }]);
+    assert.deepEqual(sent?.body.replyTo, { email: validRequest.email, name: validRequest.fullName });
+    assert.match(String(sent?.body.subject), /Demande de devis/);
+  });
+
+  it('répond 503 avec un message utile quand Brevo refuse l’envoi', async () => {
+    mockBrevo(async () => Response.json({ code: 'unauthorized', message: 'Key not found' }, { status: 401 }));
     mock.method(console, 'error', () => {});
 
-    try {
-      const response = await postContact(validRequest);
-      assert.equal(response.status, 503);
-      const { error } = await response.json();
-      assert.match(error, /n'a pas pu être envoyée/);
-      assert.doesNotMatch(error, /Domaine non vérifié/);
-    } finally {
-      mock.restoreAll();
-      config.mail = null;
-    }
+    const response = await postContact(validRequest);
+    assert.equal(response.status, 503);
+    const { error } = await response.json();
+    assert.match(error, /n'a pas pu être envoyée/);
+    assert.doesNotMatch(error, /Key not found/);
+  });
+
+  it('répond 503 quand Brevo est injoignable', async () => {
+    mockBrevo(async () => {
+      throw new TypeError('fetch failed');
+    });
+    mock.method(console, 'error', () => {});
+
+    const response = await postContact(validRequest);
+    assert.equal(response.status, 503);
   });
 });
 

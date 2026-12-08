@@ -1,13 +1,22 @@
 /**
- * Envoi des demandes de contact par e-mail avec Resend.
+ * Envoi des demandes de contact par e-mail avec Brevo (API d'envoi transactionnel).
  *
- * Sans clé Resend réelle (développement, tests), l'e-mail est affiché dans la console
+ * Sans clé Brevo réelle (développement, tests), l'e-mail est affiché dans la console
  * au lieu d'être envoyé. En production, une clé valide est obligatoire.
  */
-import { Resend } from 'resend';
 import type { ContactRequest } from '../@types/index.js';
 import { config } from '../config.js';
 import { ServiceUnavailableError } from '../lib/errors.js';
+
+/** Route de l'API Brevo pour les e-mails transactionnels. */
+const BREVO_SEND_URL = 'https://api.brevo.com/v3/smtp/email';
+
+/** Délai maximal laissé à Brevo pour accepter l'e-mail. */
+const BREVO_TIMEOUT_MS = 10_000;
+
+/** Message renvoyé au visiteur si l'e-mail n'a pas pu partir. */
+const SEND_FAILED_MESSAGE =
+  "La demande n'a pas pu être envoyée. Merci de réessayer plus tard ou d'appeler le 06 68 81 66 88.";
 
 /** Échappe le texte saisi par le visiteur avant de l'insérer dans le HTML de l'e-mail. */
 function escapeHtml(value: string): string {
@@ -57,30 +66,46 @@ export function buildContactEmail(request: ContactRequest) {
 export async function sendContactEmail(request: ContactRequest): Promise<void> {
   const { subject, text, html } = buildContactEmail(request);
 
-  // Sans Resend (impossible en production, voir config.ts) : affichage dans la console.
+  // Sans Brevo (impossible en production, voir config.ts) : affichage dans la console.
   if (!config.mail) {
     if (!config.isTest) {
-      console.info(`[mail non envoyé — aucune clé Resend]\nSujet : ${subject}\n\n${text}\n`);
+      console.info(`[mail non envoyé — aucune clé Brevo]\nSujet : ${subject}\n\n${text}\n`);
     }
     return;
   }
 
-  const { resendApiKey, from, to } = config.mail;
-  const resend = new Resend(resendApiKey);
-  const { error } = await resend.emails.send({
-    from,
-    to,
-    replyTo: request.email,
-    subject,
-    text,
-    html,
-  });
+  const { brevoApiKey, from, fromName, to } = config.mail;
 
-  if (error) {
-    // Le détail reste dans les journaux ; le visiteur reçoit un message utile.
-    console.error(`Échec de l'envoi Resend : ${error.message}`);
-    throw new ServiceUnavailableError(
-      "La demande n'a pas pu être envoyée. Merci de réessayer plus tard ou d'appeler le 06 68 81 66 88.",
-    );
+  let response: Response;
+  try {
+    response = await fetch(BREVO_SEND_URL, {
+      method: 'POST',
+      headers: {
+        'api-key': brevoApiKey,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { email: from, name: fromName },
+        to: [{ email: to }],
+        replyTo: { email: request.email, name: request.fullName },
+        subject,
+        textContent: text,
+        htmlContent: html,
+      }),
+      signal: AbortSignal.timeout(BREVO_TIMEOUT_MS),
+    });
+  } catch (error) {
+    // Brevo injoignable ou trop lent : le détail reste dans les journaux.
+    console.error(`Échec de l'envoi Brevo : ${error instanceof Error ? error.message : String(error)}`);
+    throw new ServiceUnavailableError(SEND_FAILED_MESSAGE);
+  }
+
+  if (!response.ok) {
+    // Clé invalide, expéditeur non validé… : le détail reste dans les journaux ;
+    // le visiteur reçoit un message utile.
+    const detail = await response.text().catch(() => '');
+    console.error(`Échec de l'envoi Brevo (HTTP ${response.status}) : ${detail}`);
+    throw new ServiceUnavailableError(SEND_FAILED_MESSAGE);
   }
 }

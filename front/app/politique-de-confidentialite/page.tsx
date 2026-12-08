@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
   const email = <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>
 
   return (
-    <LegalPage title="Politique de confidentialité" updatedAt="6 décembre 2026">
+    <LegalPage title="Politique de confidentialité" updatedAt="8 décembre 2026">
       <p>
         Cette page explique quelles informations sont recueillies sur ce site, pourquoi, combien de temps
         elles sont conservées et comment exercer vos droits, conformément au règlement général sur la
@@ -57,15 +57,16 @@ export default function PrivacyPolicyPage() {
           <strong>{HOST.name}</strong> (France) : hébergement du site et du serveur qui reçoit le formulaire ;
         </li>
         <li>
-          <strong>Resend</strong> (États-Unis) : acheminement de l&apos;e-mail contenant votre demande ;
+          <strong>Brevo</strong> (France) : acheminement de l&apos;e-mail contenant votre demande ;
         </li>
         <li>
           <strong>Google</strong> (messagerie Gmail) : réception et conservation de l&apos;e-mail.
         </li>
       </ul>
       <p>
-        Les transferts vers les États-Unis sont encadrés par le cadre de protection des données UE–États-Unis
-        (Data Privacy Framework) ou par les clauses contractuelles types de la Commission européenne.
+        La messagerie Gmail peut conserver les e-mails aux États-Unis : ce transfert est encadré par le cadre
+        de protection des données UE–États-Unis (Data Privacy Framework) ou par les clauses contractuelles
+        types de la Commission européenne.
       </p>
 
       <h2>Durée de conservation</h2>
