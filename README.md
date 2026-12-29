@@ -12,8 +12,6 @@ prévoit un dashboard privé, conçu comme une **PWA installable sur mobile**.
 | **Artisan**                           | Christopher                                               |
 | **Activités**                         | Plaquiste, jointeur et isolation                          |
 | **Zone d'intervention**               | Pyrénées-Atlantiques et Landes                            |
-| **Téléphone**                         | 06 68 81 66 88                                            |
-| **E-mail de contact et de réception** | [scplaquiste64@gmail.com](mailto:scplaquiste64@gmail.com) |
 
 ## Ressources de conception
 
@@ -56,7 +54,7 @@ native séparée n'est pas dans le périmètre actuel.
   en local (Docker) pour le développement.
 - **Photos** : Cloudinary ; l'ajout initial des photos à la galerie est manuel.
 - **E-mails** : Brevo (service français, API d'envoi transactionnel) pour envoyer
-  les demandes du formulaire à `scplaquiste64@gmail.com`.
+  les demandes du formulaire à l'artisan (variable `MAIL_TO`).
 - **Avis** : Google Places API (New), sous réserve de configurer et protéger la
   clé selon son usage côté serveur ou navigateur.
 - **Hébergement** : deux VPS OVH, un pour la production et un pour la préproduction (voir ci-dessous).
@@ -201,7 +199,7 @@ Version de démonstration pour montrer l'avancement à l'artisan, décrite dans
 Brevo est le **service d'envoi** (société française, données hébergées dans l'UE,
 offre gratuite de 300 e-mails par jour). L'API l'appelle directement
 (`POST https://api.brevo.com/v3/smtp/email`), sans SDK. L'artisan reçoit les
-demandes sur son adresse Gmail `scplaquiste64@gmail.com` ; « Répondre » écrit
+demandes sur son adresse e-mail (variable `MAIL_TO`) ; « Répondre » écrit
 directement au visiteur.
 
 Dans la configuration de l'API :
@@ -210,7 +208,7 @@ Dans la configuration de l'API :
 BREVO_API_KEY=xkeysib-xxxxxxxxxxxx
 MAIL_FROM=site@votre-domaine.fr
 MAIL_FROM_NAME=Site SC Plaquiste
-MAIL_TO=scplaquiste64@gmail.com
+MAIL_TO=contact@example.com
 ```
 
 Mise en place dans Brevo :
